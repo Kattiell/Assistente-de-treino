@@ -5,15 +5,12 @@ const CHAVE = /^[a-z_]{1,30}$/;
 const lista = (valor, max = 20) =>
   String(valor ?? "").split(",").map(s => s.trim()).filter(Boolean).slice(0, max);
 
-// Monta "@g0, @g1, ..." registrando cada valor como parâmetro (nunca concatena valores no SQL)
-function inParams(request, prefixo, valores, tipo) {
-  return valores.map((v, i) => {
-    request.input(prefixo + i, tipo, v);
-    return "@" + prefixo + i;
-  }).join(", ");
-}
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Hash bcrypt (custo 12) de um texto aleatório que ninguém conhece. O login compara a senha
+// com ele quando o e-mail não existe, para gastar o mesmo tempo e não revelar quais e-mails
+// têm conta. Fica pronto no código: gerar com hashSync na carga travava a CPU em todo cold start.
+const HASH_FALSO = "$2b$12$.f5lcM9WpDg3s.9X43WnP.kl9daN55u0n0vCb5.yyZwmw3BicKNgW";
 
 // Mesmo formato já usado na tabela: (34) 99999-9999
 function formatarTelefone(digitos) {
@@ -22,4 +19,4 @@ function formatarTelefone(digitos) {
     : `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
 }
 
-module.exports = { CHAVE, lista, inParams, EMAIL_RE, formatarTelefone };
+module.exports = { CHAVE, lista, EMAIL_RE, HASH_FALSO, formatarTelefone };

@@ -1,23 +1,14 @@
 const crypto = require("crypto");
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const rateLimit = require("express-rate-limit");
-const { sql, getPool } = require("../db");
+const { query, DUPLICADO } = require("../db");
 const { apiProfessor } = require("../middleware/auth");
-const { EMAIL_RE, formatarTelefone } = require("../util");
+const { EMAIL_RE, formatarTelefone, HASH_FALSO } = require("../util");
+const { limite } = require("../limite");
 
 const router = express.Router();
 
-// Usado para gastar o mesmo tempo quando o e-mail não existe (não revela quais e-mails têm conta)
-const HASH_FALSO = bcrypt.hashSync("senky-hash-falso-professor", 12);
-
-const limitar = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 30,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { erro: "Muitas tentativas. Aguarde alguns minutos." }
-});
+const limitar = limite("professor-auth", { limit: 30 });
 
 // Compara o código de convite em tempo constante (não revela quantos caracteres acertou)
 function conviteConfere(informado) {
@@ -32,7 +23,7 @@ function conviteConfere(informado) {
 const iniciarSessao = (req, p) => new Promise((ok, falha) => {
   req.session.regenerate(err => {
     if (err) return falha(err);
-    req.session.professor = { id: p.ID, nome: p.NOME, email: p.EMAIL };
+    req.session.professor = { id: p.id, nome: p.nome, email: p.email };
     req.session.save(e => (e ? falha(e) : ok()));
   });
 });
@@ -58,25 +49,18 @@ router.post("/professor/cadastro", limitar, async (req, res) => {
   if (senha !== confirmacao) return res.status(400).json({ erro: "A confirmação não confere com a senha." });
   if (!conviteConfere(convite)) return res.status(403).json({ erro: "Código de convite inválido." });
 
-  const pool = await getPool();
-  const existe = await pool.request().input("e", sql.VarChar(100), email)
-    .query("SELECT 1 AS ok FROM dbo.professores WHERE EMAIL = @e");
-  if (existe.recordset.length) return res.status(409).json({ erro: "Já existe uma conta de professor com esse e-mail." });
+  const existe = await query("SELECT 1 FROM senky.professores WHERE email = $1", [email]);
+  if (existe.length) return res.status(409).json({ erro: "Já existe uma conta de professor com esse e-mail." });
 
   const hash = await bcrypt.hash(senha, 12);
   let novo;
   try {
-    const r = await pool.request()
-      .input("n", sql.NVarChar(100), nome)
-      .input("e", sql.VarChar(100), email)
-      .input("t", sql.VarChar(20), formatarTelefone(digitos))
-      .input("s", sql.VarChar(100), hash)
-      .query(`INSERT INTO dbo.professores (NOME, EMAIL, TELEFONE, SENHA)
-              OUTPUT INSERTED.ID AS ID, INSERTED.NOME AS NOME, INSERTED.EMAIL AS EMAIL
-              VALUES (@n, @e, @t, @s)`);
-    novo = r.recordset[0];
+    [novo] = await query(
+      `INSERT INTO senky.professores (nome, email, telefone, senha) VALUES ($1, $2, $3, $4)
+       RETURNING id, nome, email`,
+      [nome, email, formatarTelefone(digitos), hash]);
   } catch (err) {
-    if (err.number === 2627 || err.number === 2601) {
+    if (err.code === DUPLICADO) {
       return res.status(409).json({ erro: "Já existe uma conta de professor com esse e-mail." });
     }
     throw err;
@@ -92,14 +76,12 @@ router.post("/professor/login", limitar, async (req, res) => {
   const senha = String(b.senha ?? "");
   if (!email || !senha) return res.status(400).json({ erro: "Informe e-mail e senha." });
 
-  const pool = await getPool();
-  const r = await pool.request().input("e", sql.VarChar(100), email)
-    .query("SELECT TOP 1 ID, NOME, EMAIL, SENHA, ATIVO FROM dbo.professores WHERE EMAIL = @e");
-  const p = r.recordset[0];
+  const [p] = await query(
+    "SELECT id, nome, email, senha, ativo FROM senky.professores WHERE email = $1", [email]);
 
-  const confere = await bcrypt.compare(senha, p ? p.SENHA : HASH_FALSO);
+  const confere = await bcrypt.compare(senha, p ? p.senha : HASH_FALSO);
   if (!p || !confere) return res.status(401).json({ erro: "E-mail ou senha incorretos." });
-  if (!p.ATIVO) return res.status(403).json({ erro: "Esta conta de professor está desativada." });
+  if (!p.ativo) return res.status(403).json({ erro: "Esta conta de professor está desativada." });
 
   await iniciarSessao(req, p);
   res.json({ ok: true });

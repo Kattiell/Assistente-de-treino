@@ -1,4 +1,4 @@
-const { sql, getPool } = require("../db");
+const { query } = require("../db");
 
 // Páginas: quem não está logado vai para o login
 const logado = (req, res, next) =>
@@ -10,15 +10,20 @@ const apiLogado = (req, res, next) =>
     ? next()
     : res.status(401).json({ erro: "Sessão expirada. Faça login novamente." });
 
-// Confere no banco se o aluno logado é administrador (clientes.IS_ADMIN)
+// Quanto tempo a resposta "é admin?" fica guardada na sessão antes de perguntar ao banco de novo
+const ADMIN_VALIDADE = 5 * 60 * 1000;
+
+// Confere no banco se o aluno logado é administrador (clientes.is_admin).
+// Guarda a resposta na sessão por 5 minutos: tirar o admin no banco vale em até 5 minutos.
 async function ehAdmin(req) {
   const u = req.session && req.session.user;
   if (!u) return false;
-  const pool = await getPool();
-  const r = await pool.request()
-    .input("id", sql.Int, u.id)
-    .query("SELECT TOP 1 IS_ADMIN FROM dbo.clientes WHERE ID = @id");
-  return !!(r.recordset[0] && r.recordset[0].IS_ADMIN);
+  if (u.adminAte && Date.now() < u.adminAte) return u.admin === true;
+
+  const [c] = await query("SELECT is_admin FROM senky.clientes WHERE id = $1", [u.id]);
+  u.admin = !!(c && c.is_admin);
+  u.adminAte = Date.now() + ADMIN_VALIDADE;
+  return u.admin;
 }
 
 const exigirAdmin = async (req, res, next) =>
