@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montar treino - SENKY Professor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/professor.css">
+</head>
+<body data-login="/professor/login">
+
+<header class="top">
+  <div class="logo"><i></i>SENKY</div>
+  <span class="area">Professor</span>
+  <nav>
+    <a class="link" href="/professor">Seus treinos</a>
+    <span class="usuario" id="usuario"></span>
+    <button class="btn ghost mini" id="sair" type="button">Sair</button>
+  </nav>
+</header>
+
+<main class="stage montar">
+
+  <section class="resultado" id="resultado" hidden aria-labelledby="resultado-titulo">
+    <svg class="ok-icone" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M13 25l8 8 14-17"/></svg>
+    <div class="resultado-corpo">
+      <h2 id="resultado-titulo" tabindex="-1">Link pronto</h2>
+      <p id="resultado-texto">Envie para o aluno. Ele abre no celular, sem precisar de cadastro.</p>
+      <div class="link-caixa">
+        <label class="sr" for="link-gerado">Link do treino</label>
+        <input id="link-gerado" type="text" readonly>
+        <button class="btn mini" id="copiar" type="button">Copiar link</button>
+      </div>
+      <div class="resultado-acoes">
+        <a class="btn ghost mini" id="whatsapp" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+        <button class="btn ghost mini" id="compartilhar" type="button" hidden>Compartilhar</button>
+        <a class="btn ghost mini" id="ver-aluno" target="_blank" rel="noopener noreferrer">Ver como o aluno</a>
+        <a class="link" href="/professor">Ir para seus treinos</a>
+        <a class="link" href="/professor/montar">Montar outro treino</a>
+      </div>
+      <div class="status" id="status-link" role="status"></div>
+    </div>
+  </section>
+
+  <h1 id="titulo" tabindex="-1">Montar treino</h1>
+  <p class="lead" id="subtitulo">Escolha os exercícios na ordem em que o aluno vai fazer. Os valores do esquema entram prontos e você ajusta cada um.</p>
+
+  <form id="form-treino" novalidate>
+
+    <section class="dados" aria-label="Dados do treino">
+      <div class="campo nome-treino">
+        <label for="nome">Nome do treino</label>
+        <input id="nome" type="text" maxlength="100" autocomplete="off" required placeholder="Ex.: Treino A - Peito e tríceps">
+      </div>
+      <div class="campo">
+        <label for="aluno">Aluno <span class="opcional">(opcional)</span></label>
+        <input id="aluno" type="text" maxlength="100" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="esquema">Valores iniciais</label>
+        <select id="esquema"></select>
+        <small class="ajuda">Preenche séries, repetições e descanso de cada exercício adicionado.</small>
+      </div>
+      <div class="campo obs-geral">
+        <label for="observacoes">Observações para o aluno <span class="opcional">(opcional)</span></label>
+        <textarea id="observacoes" maxlength="1000" rows="3" placeholder="Ex.: Aqueça 10 minutos na esteira antes de começar."></textarea>
+      </div>
+    </section>
+
+    <div class="montagem">
+
+      <section class="biblioteca" aria-labelledby="bib-titulo">
+        <h2 id="bib-titulo">Adicionar exercícios</h2>
+        <div class="filtros">
+          <div class="campo">
+            <label for="f-grupo">Grupamento</label>
+            <select id="f-grupo"><option value="">Carregando…</option></select>
+          </div>
+          <div class="campo">
+            <label for="f-musculo">Músculo</label>
+            <select id="f-musculo" disabled><option value="">Todos</option></select>
+          </div>
+          <div class="campo busca">
+            <label for="f-busca">Buscar pelo nome</label>
+            <input id="f-busca" type="search" autocomplete="off">
+          </div>
+        </div>
+        <ul class="bib-lista" id="biblioteca" aria-label="Exercícios disponíveis"></ul>
+        <p class="bib-vazio" id="bib-vazio" hidden>Nenhum exercício com esses filtros.</p>
+      </section>
+
+      <section class="selecionados" aria-labelledby="sel-titulo">
+        <div class="sel-cab">
+          <h2 id="sel-titulo" tabindex="-1">Exercícios do treino <span class="qtd" id="qtd">0</span></h2>
+          <button class="btn ghost mini" id="aplicar-esquema" type="button" hidden>Aplicar valores iniciais a todos</button>
+        </div>
+        <ol class="itens" id="itens"></ol>
+        <p class="itens-vazio" id="itens-vazio">Adicione exercícios da lista. Eles aparecem aqui, na ordem do treino.</p>
+      </section>
+
+    </div>
+
+    <div class="barra-salvar">
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <a class="link" href="/professor">Voltar</a>
+      <button class="btn" id="salvar" type="submit" disabled>Salvar e gerar link</button>
+    </div>
+
+  </form>
+
+  <div class="sr" id="anuncio" aria-live="polite"></div>
+
+</main>
+
+<script src="/js/comum.js"></script>
+<script src="/js/objetivos.js"></script>
+<script src="/js/professor-comum.js"></script>
+<script src="/js/professor-montar.js"></script>
+</body>
+</html>
