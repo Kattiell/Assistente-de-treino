@@ -1,19 +1,13 @@
 const express = require("express");
-const rateLimit = require("express-rate-limit");
-const { sql, getPool } = require("../db");
+const { query } = require("../db");
+const { limite } = require("../limite");
 
 const router = express.Router();
 
 // Formato do token gerado em professor-treinos.js (base64url de 32 bytes)
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
-const limitar = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 150,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { erro: "Muitas tentativas. Aguarde alguns minutos." }
-});
+const limitar = limite("publico", { limit: 150 });
 
 // Cabeçalhos para o link do aluno: não guardar em cache, não indexar, não vazar o link para outros sites
 function protegerLink(res) {
@@ -32,28 +26,29 @@ router.get("/publico/treinos/:token", limitar, async (req, res) => {
   const token = String(req.params.token);
   if (!TOKEN.test(token)) return naoDisponivel();
 
-  const pool = await getPool();
-  const t = await pool.request().input("tk", sql.VarChar(64), token).query(`
-    SELECT t.ID, t.NOME AS nome, t.ALUNO_NOME AS aluno, t.OBSERVACOES AS observacoes,
-           t.ESQUEMA_BASE AS esquemaBase, t.ATUALIZADO_EM AS atualizado, p.NOME AS professor
-    FROM dbo.treinos_professor t
-    JOIN dbo.professores p ON p.ID = t.PROFESSOR_ID
-    WHERE t.TOKEN = @tk AND t.ATIVO = 1 AND p.ATIVO = 1`);
-  if (!t.recordset.length) return naoDisponivel();
-  const { ID, ...treino } = t.recordset[0];
+  const [t] = await query(
+    `SELECT t.id, t.nome, t.aluno_nome AS aluno, t.observacoes,
+            t.esquema_base AS "esquemaBase", t.atualizado_em AS atualizado, p.nome AS professor
+     FROM senky.treinos_professor t
+     JOIN senky.professores p ON p.id = t.professor_id
+     WHERE t.token = $1 AND t.ativo AND p.ativo`,
+    [token]);
+  if (!t) return naoDisponivel();
+  const { id, ...treino } = t;
 
-  const itens = await pool.request().input("id", sql.Int, ID).query(`
-    SELECT e.NOME AS nome, g.NOME AS grupo, mu.NOME AS musculo,
-           i.SERIES AS series, i.REPETICOES AS reps, i.DESCANSO AS descanso, i.OBSERVACAO AS observacao
-    FROM dbo.treinos_professor_itens i
-    JOIN dbo.exercicios e ON e.ID = i.EXERCICIO_ID
-    JOIN dbo.grupamentos g ON g.ID = e.GRUPAMENTO_ID
-    LEFT JOIN dbo.musculos mu ON mu.ID = e.MUSCULO_ID
-    WHERE i.TREINO_ID = @id
-    ORDER BY i.ORDEM, i.ID`);
-  if (!itens.recordset.length) return naoDisponivel();
+  const exercicios = await query(
+    `SELECT e.nome, g.nome AS grupo, mu.nome AS musculo,
+            i.series, i.repeticoes AS reps, i.descanso, i.observacao
+     FROM senky.treinos_professor_itens i
+     JOIN senky.exercicios e ON e.id = i.exercicio_id
+     JOIN senky.grupamentos g ON g.id = e.grupamento_id
+     LEFT JOIN senky.musculos mu ON mu.id = e.musculo_id
+     WHERE i.treino_id = $1
+     ORDER BY i.ordem, i.id`,
+    [id]);
+  if (!exercicios.length) return naoDisponivel();
 
-  res.json({ ...treino, exercicios: itens.recordset });
+  res.json({ ...treino, exercicios });
 });
 
 module.exports = { router, protegerLink };
