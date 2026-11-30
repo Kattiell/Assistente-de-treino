@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070b14">
+<title>Seu treino - SENKY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/treino.css">
+<link rel="stylesheet" href="/css/treino-publico.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><i></i>SENKY</div>
+</header>
+
+<main class="stage publico">
+
+  <p class="carregando" id="carregando" role="status">Carregando seu treino…</p>
+
+  <section class="intro" id="intro" hidden>
+    <p class="por" id="t-professor"></p>
+    <h1 id="t-nome"></h1>
+    <p class="para" id="t-aluno" hidden></p>
+    <div class="obs-geral" id="t-obs" hidden>
+      <h2>Recado do professor</h2>
+      <p id="t-obs-texto"></p>
+    </div>
+  </section>
+
+  <div class="cabeca" id="cabeca" hidden>
+    <span class="chip" id="t-qtd"></span>
+    <div class="progresso">
+      <div class="barra"><i id="barra"></i></div>
+      <span id="prog-txt"></span>
+    </div>
+  </div>
+
+  <div class="retomar" id="retomar" hidden>
+    <span>Você está continuando de onde parou.</span>
+    <button class="btn ghost mini" id="recomecar-topo" type="button">Recomeçar do início</button>
+  </div>
+
+  <div class="workout" id="workout" hidden>
+    <section class="atual" aria-live="polite">
+      <article class="ex" id="ex">
+        <span class="grupo" id="ex-grupo"></span>
+        <h1 id="ex-nome"></h1>
+        <div class="dados">
+          <div><b id="ex-series"></b><span>séries</span></div>
+          <div><b id="ex-reps"></b><span>repetições</span></div>
+          <div><b id="ex-desc"></b><span>descanso</span></div>
+        </div>
+        <p class="ex-obs" id="ex-obs" hidden></p>
+        <button class="btn" id="concluir" type="button">Concluir exercício</button>
+        <span class="selo" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M10 26l9 9 19-21"/></svg>
+        </span>
+      </article>
+    </section>
+
+    <aside class="lista">
+      <h2>Sequência do treino</h2>
+      <ol id="lista"></ol>
+    </aside>
+  </div>
+
+  <section class="fim" id="fim" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M13 25l8 8 14-17"/></svg>
+    <h1 id="fim-titulo" tabindex="-1">Treino concluído</h1>
+    <p id="fim-resumo"></p>
+    <button class="btn" id="recomecar" type="button">Fazer o treino de novo</button>
+  </section>
+
+  <section class="indisponivel" id="indisponivel" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M24 14v13M24 33v1"/></svg>
+    <h1 tabindex="-1" id="indisp-titulo">Este treino não está disponível</h1>
+    <p id="indisp-texto">O professor pode ter desativado o link, ou ele chegou incompleto. Peça um novo link ao seu professor.</p>
+  </section>
+
+</main>
+
+<script src="/js/comum.js"></script>
+<script src="/js/objetivos.js"></script>
+<script src="/js/treino-player.js"></script>
+<script src="/js/treino-publico.js"></script>
+</body>
+</html>

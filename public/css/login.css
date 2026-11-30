@@ -1,0 +1,45 @@
+.login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+
+.marca {
+  display: flex; flex-direction: column; justify-content: center; gap: 24px;
+  padding: clamp(32px, 6vw, 80px); border-right: 1px solid var(--line);
+}
+.marca .logo { margin-bottom: auto; }
+.marca h1 { max-width: 14ch; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+.marca .lead { margin: 0; }
+
+/* Linha de pulso que se desenha uma vez ao abrir a página */
+.pulso { width: min(100%, 520px); height: auto; overflow: visible; }
+.pulso path {
+  fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 900; stroke-dashoffset: 900;
+  animation: tracar 2.2s ease-out .2s forwards;
+  filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), .8));
+}
+@keyframes tracar { to { stroke-dashoffset: 0; } }
+
+.painel { display: flex; flex-direction: column; justify-content: center; padding: clamp(24px, 5vw, 64px); }
+.cartao {
+  width: min(100%, 440px); margin: 0 auto; padding: 28px;
+  border: 1px solid var(--line); border-radius: 20px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+}
+
+.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 24px; border-radius: 12px; background: #0c1322; }
+.abas button {
+  padding: 11px; border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+  font: 600 1rem var(--font-display); cursor: pointer;
+}
+.abas button[aria-selected="true"] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+.form { display: grid; gap: 18px; }
+.troca { width: min(100%, 440px); margin: 18px auto 0; color: var(--muted); font-size: .95rem; text-align: center; }
+.form .btn { width: 100%; }
+
+@media (max-width: 900px) {
+  .login { grid-template-columns: 1fr; }
+  .marca { border-right: 0; border-bottom: 1px solid var(--line); padding: 28px 24px; }
+  .marca .logo { margin-bottom: 0; }
+  .marca h1 { max-width: none; font-size: 2rem; }
+  .pulso { display: none; }
+}

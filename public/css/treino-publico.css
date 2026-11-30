@@ -1,0 +1,45 @@
+/* Link do aluno: por cima do treino.css (mesma tela de treino, com cabeçalho do professor) */
+
+.publico { padding-top: clamp(20px, 4vw, 44px); }
+
+.carregando { color: var(--muted); }
+
+.intro { margin-bottom: 26px; }
+.intro .por { margin: 0 0 8px; color: var(--accent); font: 600 .95rem var(--font-display); }
+.intro h1 { font-size: clamp(2rem, 6vw, 3rem); }
+.intro .para { margin: 8px 0 0; color: var(--muted); }
+
+.obs-geral {
+  max-width: 62ch; margin-top: 18px; padding: 14px 16px;
+  border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: rgba(var(--accent-rgb), .07);
+}
+.obs-geral h2 { margin-bottom: 4px; font-size: .95rem; font-weight: 600; }
+.obs-geral p { margin: 0; white-space: pre-line; }
+
+.retomar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: -8px 0 20px;
+  color: var(--muted); font-size: .95rem;
+}
+
+/* Observação do exercício, logo acima do botão */
+.ex-obs {
+  margin: -12px 0 24px; padding: 12px 14px; border: 1px dashed rgba(var(--accent-rgb), .45); border-radius: 12px;
+  color: var(--text); font-size: .98rem; white-space: pre-line;
+}
+
+/* No celular o botão ocupa a largura toda: fica fácil de tocar entre uma série e outra */
+@media (max-width: 560px) {
+  .publico .ex .btn { width: 100%; padding: 16px; font-size: 1.05rem; }
+  .publico .ex h1 { padding-right: 56px; }
+  .publico .dados { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .publico .dados div { padding: 12px 10px; }
+  .publico .dados b { font-size: 1.3rem; overflow-wrap: anywhere; }
+  .publico .dados span { font-size: .8rem; }
+  .publico .cabeca { margin-bottom: 18px; }
+}
+
+/* Link desativado ou inexistente */
+.indisponivel { display: grid; justify-items: center; gap: 12px; padding: 56px 0; text-align: center; }
+.indisponivel svg { width: 84px; height: 84px; fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; }
+.indisponivel h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+.indisponivel p { max-width: 44ch; margin: 0; color: var(--muted); }
