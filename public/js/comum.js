@@ -27,3 +27,29 @@ function aviso(el, texto, tipo) {
   el.textContent = texto;
   el.className = "status" + (tipo ? " " + tipo : "");
 }
+
+// Mostrar/ocultar senha: embrulha cada campo de senha e adiciona um botão (sem estilo inline, por causa da CSP)
+(function () {
+  function melhorar(inp) {
+    if (inp.dataset.olho) return;
+    inp.dataset.olho = "1";
+    const wrap = document.createElement("div");
+    wrap.className = "senha-wrap";
+    inp.replaceWith(wrap);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "senha-toggle";
+    btn.textContent = "Mostrar";
+    btn.setAttribute("aria-label", "Mostrar senha");
+    btn.addEventListener("click", () => {
+      const revelar = inp.type === "password";
+      inp.type = revelar ? "text" : "password";
+      btn.textContent = revelar ? "Ocultar" : "Mostrar";
+      btn.setAttribute("aria-label", revelar ? "Ocultar senha" : "Mostrar senha");
+    });
+    wrap.append(inp, btn);
+  }
+  function rodar() { document.querySelectorAll('input[type="password"]').forEach(melhorar); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rodar);
+  else rodar();
+})();

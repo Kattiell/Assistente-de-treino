@@ -1,13 +1,25 @@
-/* Base compartilhada: cores, tipografia, cabeçalho, botões e campos. Cada tela tem seu próprio CSS por cima. */
+/* Base compartilhada: design system (tokens, tipografia, cabeçalho, botões, campos).
+   Identidade "Human Performance System": Carbon/Graphite/Volt/Jade, tipografia editorial.
+   Cada tela tem seu CSS por cima. */
 :root {
-  --bg: #070b14; --surface: #10172a; --surface-2: #151e36;
-  --line: rgba(160, 185, 255, .14); --line-strong: rgba(160, 185, 255, .3);
-  --text: #e8edff; --muted: #8f9bbd;
-  --blue: #3d7bff; --pink: #ff3d8b; --cyan: #22e1ff; --ok: #3dffa2; --err: #ff6b8e;
-  --accent: #22e1ff; --accent-rgb: 34, 225, 255;
-  --radius: 14px;
-  --font-display: "Chakra Petch", system-ui, sans-serif;
+  --bg: #101412;            /* Carbon  — fundo principal */
+  --surface: #1c2420;       /* Graphite — superfícies */
+  --surface-2: #232c27;     /* Graphite claro — realce de superfície */
+  --field: #161d19;         /* fundo de campos e inputs */
+  --line: #273029;          /* borda sutil */
+  --line-strong: #344139;   /* Edge — borda */
+  --text: #e9ebe2;          /* Chalk — texto e contraste */
+  --muted: #a6b1a8;         /* Muted — texto secundário */
+  --accent: #c7f36b;        /* Volt — ação e seleção */
+  --accent-rgb: 199, 243, 107;
+  --on-accent: #101412;     /* texto sobre Volt (Carbon) */
+  --ok: #4d9e89;            /* Jade — evolução/sucesso */
+  --err: #ef805f;           /* Coral — alerta */
+  --radius: 14px;           /* superfícies */
+  --radius-ctl: 8px;        /* controles */
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
   --font-body: "Manrope", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -18,26 +30,34 @@ body {
   margin: 0; min-height: 100vh;
   font: 16px/1.55 var(--font-body); color: var(--text); background-color: var(--bg);
   background-image:
-    radial-gradient(900px 520px at 88% -8%, rgba(var(--accent-rgb), .18), transparent 62%),
-    linear-gradient(rgba(160, 185, 255, .04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(160, 185, 255, .04) 1px, transparent 1px);
-  background-size: auto, 44px 44px, 44px 44px;
+    radial-gradient(1100px 620px at 92% -10%, rgba(var(--accent-rgb), .06), transparent 60%),
+    linear-gradient(rgba(233, 235, 226, .018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(233, 235, 226, .018) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
   background-attachment: fixed;
 }
 
-h1, h2 { margin: 0; font-family: var(--font-display); }
-h1 { font-weight: 600; font-size: clamp(1.8rem, 4.2vw, 2.7rem); line-height: 1.1; letter-spacing: -.01em; }
+h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: .005em; }
+h1 { font-size: clamp(1.9rem, 4.4vw, 2.9rem); line-height: 1.04; text-transform: uppercase; }
 h1:focus { outline: none; }
 .lead { margin: 12px 0 32px; max-width: 58ch; color: var(--muted); font-size: 1.05rem; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Rótulo editorial (kicker) */
+.kicker {
+  display: inline-block; margin: 0 0 14px; padding: 5px 12px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  font: 600 .72rem/1 var(--font-mono); letter-spacing: .22em; text-transform: uppercase;
+  color: var(--muted);
+}
 
 /* Cabeçalho */
 .top { display: flex; align-items: center; gap: 18px; padding: 18px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--line); }
 .top nav { margin-left: auto; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.logo { display: flex; align-items: center; gap: 12px; font: 700 1.3rem var(--font-display); letter-spacing: .08em; }
-.logo i { width: 14px; height: 14px; border: 2px solid var(--accent); transform: rotate(45deg); box-shadow: 0 0 14px rgba(var(--accent-rgb), .7); }
-.link { color: var(--accent); font: 600 .95rem var(--font-display); text-decoration: none; }
+.logo { display: flex; align-items: center; gap: 12px; font: 700 1.35rem var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
+.logo i { width: 13px; height: 13px; border: 2px solid var(--accent); transform: rotate(45deg); box-shadow: 0 0 10px rgba(var(--accent-rgb), .35); }
+.link { color: var(--accent); font: 600 .95rem var(--font-body); text-decoration: none; }
 .link:hover { text-decoration: underline; }
 .usuario { color: var(--muted); font-size: .95rem; }
 
@@ -45,29 +65,45 @@ a { color: inherit; }
 
 /* Botões */
 .btn {
-  display: inline-block; padding: 14px 26px; border: 0; border-radius: 12px;
-  font: 600 1rem var(--font-display); text-decoration: none; text-align: center; cursor: pointer;
-  color: #05101c; background: var(--accent);
-  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .5), 0 8px 28px -8px rgba(var(--accent-rgb), .6);
-  transition: transform .15s, box-shadow .15s, opacity .15s;
+  display: inline-block; padding: 13px 26px; border: 0; border-radius: var(--radius-ctl);
+  font: 700 1rem var(--font-body); text-decoration: none; text-align: center; cursor: pointer;
+  color: var(--on-accent); background: var(--accent);
+  box-shadow: 0 1px 0 rgba(var(--accent-rgb), .25);
+  transition: transform .15s, filter .15s, opacity .15s;
 }
-.btn:hover:not(:disabled) { transform: translateY(-1px); }
-.btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .btn.ghost { color: var(--text); background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
-.btn.mini { padding: 8px 16px; font-size: .9rem; border-radius: 10px; }
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); filter: none; }
+.btn.mini { padding: 8px 16px; font-size: .9rem; }
 
 /* Campos de formulário */
 .campo { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.campo label, .campo legend { padding: 0; font: 600 .95rem var(--font-display); }
+.campo label, .campo legend { padding: 0; font: 600 .9rem var(--font-body); letter-spacing: .01em; }
 .campo .ajuda { color: var(--muted); font-size: .85rem; }
 .campo input[type="text"], .campo input[type="email"], .campo input[type="tel"],
 .campo input[type="password"], .campo select {
   width: 100%; padding: 13px 14px; color: inherit; font: inherit;
-  background: #0c1322; border: 1px solid var(--line-strong); border-radius: 10px;
+  background: var(--field); border: 1px solid var(--line-strong); border-radius: var(--radius-ctl);
+  transition: border-color .15s, box-shadow .15s;
 }
-.campo input:focus-visible, .campo select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.campo input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.campo input:focus-visible, .campo select:focus-visible {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .22);
+}
 .campo select:disabled { opacity: .5; }
 .campo [aria-invalid="true"] { border-color: var(--err); }
+
+/* Mostrar/ocultar senha (botão injetado por comum.js) */
+.senha-wrap { position: relative; }
+.senha-wrap input { width: 100%; padding-right: 86px; }
+.senha-toggle {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
+  padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; cursor: pointer;
+  color: var(--muted); font: 600 .8rem var(--font-body);
+}
+.senha-toggle:hover { color: var(--text); }
+.senha-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .acoes { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 36px; }
 .status { min-height: 1.5em; color: var(--muted); font-size: .95rem; }

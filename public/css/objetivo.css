@@ -10,7 +10,7 @@
 .passos li.feito { color: var(--text); }
 .passos li.feito .n { border-color: var(--accent); color: var(--accent); }
 .passos li[aria-current="step"] { color: var(--text); }
-.passos li[aria-current="step"] .n { background: var(--accent); border-color: var(--accent); color: #05101c; }
+.passos li[aria-current="step"] .n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .resumo { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 18px; color: var(--muted); font-size: .95rem; }
 .resumo:empty { display: none; }
@@ -49,7 +49,7 @@
 .card input:checked + .face .check { background: var(--accent); border-color: var(--accent); }
 .card input:checked + .face .check::after {
   content: ""; position: absolute; left: 7px; top: 3px; width: 6px; height: 11px;
-  border: solid #05101c; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+  border: solid var(--on-accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
 }
 
 .bloco { margin: 0 0 32px; }
