@@ -1,7 +1,7 @@
 .campo input[type="email"] { min-width: 0; }
 
 .gerado {
-  max-width: 680px; margin-top: 36px; padding: 22px;
+  margin-top: 32px; padding: 22px;
   border: 1px solid rgba(var(--accent-rgb), .45); border-radius: var(--radius); background: var(--surface);
 }
 .gerado h2 { font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
