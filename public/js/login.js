@@ -35,6 +35,20 @@ function mascara(valor) {
 }
 $("c-tel").addEventListener("input", e => { e.target.value = mascara(e.target.value); });
 
+// Link de convite do professor: /professor/login#convite=ABCD-EFGH-JKMN&email=...
+// Preenche o cadastro e tira o código da barra de endereço e do histórico.
+(() => {
+  const campo = $("c-convite");
+  if (!campo || !location.hash.includes("convite=")) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  campo.value = (p.get("convite") || "").slice(0, 20);
+  const email = (p.get("email") || "").slice(0, 100);
+  if (email) { $("c-email").value = email; $("e-email").value = email; }
+  history.replaceState(null, "", location.pathname + location.search);
+  mostrarAba("criar");
+  $("c-nome").focus();
+})();
+
 async function enviar(form, status, url, dados, aguarde) {
   const botao = form.querySelector("button[type=submit]");
   botao.disabled = true;

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convites de professor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/exercicios.css">
+<link rel="stylesheet" href="css/convites.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><i></i>SENKY</div>
+  <nav>
+    <a class="link" href="exercicios.html">Cadastrar exercício</a>
+    <a class="link" href="objetivo.html">Voltar para o treino</a>
+    <span class="usuario" id="usuario"></span>
+    <button class="btn ghost mini" id="sair" type="button">Sair</button>
+  </nav>
+</header>
+
+<main class="stage">
+
+  <h1>Convites de professor</h1>
+  <p class="lead">Cada convite vale para um e-mail, uma vez só, até a data de validade. Se o professor repassar, não serve para mais ninguém.</p>
+
+  <form class="form-ex" id="form-convite" novalidate>
+    <div class="linha">
+      <div class="campo">
+        <label for="email">E-mail do professor</label>
+        <input id="email" type="email" maxlength="100" autocomplete="off" required>
+        <small class="ajuda">Ele precisa criar a conta com este mesmo e-mail.</small>
+      </div>
+      <div class="campo">
+        <label for="dias">Validade</label>
+        <select id="dias">
+          <option value="1">1 dia</option>
+          <option value="3">3 dias</option>
+          <option value="7" selected>7 dias</option>
+          <option value="14">14 dias</option>
+          <option value="30">30 dias</option>
+        </select>
+      </div>
+    </div>
+    <div class="acoes">
+      <button class="btn" id="gerar" type="submit">Gerar convite</button>
+      <div class="status" id="status" role="status"></div>
+    </div>
+  </form>
+
+  <section class="gerado" id="gerado" hidden aria-live="polite">
+    <h2>Convite para <span id="g-email"></span></h2>
+    <p class="aviso">O código aparece só agora. Se perder, gere outro (o anterior deixa de valer).</p>
+    <div class="codigo" id="g-codigo"></div>
+    <p class="validade">Vale até <strong id="g-expira"></strong>.</p>
+    <div class="botoes">
+      <button class="btn mini" id="copiar-link" type="button">Copiar link</button>
+      <a class="btn ghost mini" id="whatsapp" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+      <button class="btn ghost mini" id="copiar-codigo" type="button">Copiar só o código</button>
+    </div>
+    <div class="status" id="status-copia" role="status"></div>
+  </section>
+
+  <section class="recentes lista-convites">
+    <h2>Convites</h2>
+    <p class="vazio" id="vazio" hidden>Nenhum convite ainda.</p>
+    <ul id="lista"></ul>
+  </section>
+
+</main>
+
+<script src="js/comum.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/convites.js"></script>
+</body>
+</html>

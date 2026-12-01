@@ -1,0 +1,27 @@
+.campo input[type="email"] { min-width: 0; }
+
+.gerado {
+  max-width: 680px; margin-top: 36px; padding: 22px;
+  border: 1px solid rgba(var(--accent-rgb), .45); border-radius: var(--radius); background: var(--surface);
+}
+.gerado h2 { font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
+.gerado .aviso { margin: 6px 0 16px; color: var(--muted); font-size: .9rem; }
+.gerado .codigo {
+  padding: 14px; border-radius: 10px; background: #0c1322; border: 1px dashed var(--line-strong);
+  font: 700 clamp(1.3rem, 5vw, 1.9rem) var(--font-display); letter-spacing: .12em; text-align: center;
+  color: var(--accent); user-select: all;
+}
+.gerado .validade { margin: 12px 0 16px; color: var(--muted); font-size: .92rem; }
+.gerado .botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+
+.lista-convites .vazio { color: var(--muted); }
+.lista-convites li { grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+.lista-convites li .info { display: grid; gap: 2px; min-width: 0; }
+.lista-convites li strong { overflow-wrap: anywhere; }
+.situacao {
+  justify-self: start; padding: 2px 10px; border-radius: 999px; font: 600 .78rem var(--font-display);
+  border: 1px solid var(--line-strong); color: var(--muted);
+}
+.situacao.pendente { color: var(--accent); border-color: rgba(var(--accent-rgb), .5); }
+.situacao.usado { color: var(--ok); border-color: rgba(61, 255, 162, .45); }
+.situacao.expirado, .situacao.revogado { color: var(--muted); }
