@@ -80,7 +80,7 @@ public/                   css/ e js/ (corpo.js e corpo.css: ilustração do corp
 
 1. Rode `sql/supabase.sql` no projeto do Supabase (passo 1 acima).
 2. Em *Settings > Environment Variables*, cadastre `SESSION_SECRET`, `PROFESSOR_CONVITE` e `DATABASE_URL` (a do *Transaction pooler*, porta 6543). Recomendado: `DB_CA_CERT` com o certificado do Supabase, para a conexão conferir o servidor do banco. Use segredos diferentes em Preview e Production, e não aponte o Preview para o banco de produção.
-3. O `vercel.json` põe a função em São Paulo (`gru1`). Se o projeto do Supabase estiver em outra região, troque para a mais próxima dele: cada consulta paga a distância entre os dois.
+3. O `vercel.json` põe a função em Cleveland (`cle1`), ao lado do banco no Supabase (`us-east-2`, Ohio). Se o banco mudar de região, troque para a mais próxima dele: cada consulta paga a distância entre os dois (ex.: `sa-east-1` → `gru1`).
 4. Depois do primeiro deploy, confira: `/` leva ao login, entrar funciona e continua logado ao recarregar algumas vezes, e `/t/<token>` abre o treino.
 
 Como funciona: `api/index.js` importa o mesmo app do `npm start`; o `vercel.json` manda para ele toda rota que não for arquivo de `public/` (CSS e JS saem direto da CDN). As telas de `views/` vão junto com a função por causa do `includeFiles`.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "regions": ["gru1"],
+  "regions": ["cle1"],
   "functions": {
     "api/index.js": {
       "includeFiles": "views/**",
