@@ -7,7 +7,7 @@
 .gerado h2 { font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
 .gerado .aviso { margin: 6px 0 16px; color: var(--muted); font-size: .9rem; }
 .gerado .codigo {
-  padding: 14px; border-radius: 10px; background: #0c1322; border: 1px dashed var(--line-strong);
+  padding: 14px; border-radius: 10px; background: var(--field); border: 1px dashed var(--line-strong);
   font: 700 clamp(1.3rem, 5vw, 1.9rem) var(--font-display); letter-spacing: .12em; text-align: center;
   color: var(--accent); user-select: all;
 }

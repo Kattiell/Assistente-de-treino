@@ -1,11 +1,11 @@
-.reset-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.reset-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(640px 420px at 50% -10%, rgba(var(--accent-rgb), .06), transparent 62%); }
 .reset-card {
-  width: min(100%, 420px); padding: 28px;
-  border: 1px solid var(--line); border-radius: 20px;
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  width: min(100%, 420px); padding: 30px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
-.reset-card .logo { margin-bottom: 20px; }
-.reset-card h1 { font-size: 1.5rem; }
+.reset-card .logo { margin-bottom: 22px; font-size: 1.35rem; }
+.reset-card h1 { font-size: 1.7rem; text-transform: uppercase; }
 .reset-card .sub { margin: 8px 0 0; color: var(--muted); }
 .reset-card form { display: grid; gap: 18px; margin-top: 22px; }
 .reset-card .btn { width: 100%; }

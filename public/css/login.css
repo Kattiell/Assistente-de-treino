@@ -1,49 +1,51 @@
-.login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+/* Login (aluno e professor): composição editorial ~60/40 */
+.login { min-height: 100vh; display: grid; grid-template-columns: 1.4fr 1fr; }
 
 .marca {
-  display: flex; flex-direction: column; justify-content: center; gap: 24px;
-  padding: clamp(32px, 6vw, 80px); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 26px;
+  padding: clamp(32px, 6vw, 72px); border-right: 1px solid var(--line);
+  background:
+    radial-gradient(640px 420px at 12% 108%, rgba(var(--accent-rgb), .07), transparent 62%);
 }
-.marca .logo { margin-bottom: auto; }
-.marca h1 { max-width: 14ch; font-size: clamp(2.2rem, 5vw, 3.8rem); }
-.marca .lead { margin: 0; }
+.marca .logo { font-size: 1.45rem; }
+.marca-txt { margin-top: auto; }
+.marca h1 { max-width: 15ch; font-size: clamp(2.3rem, 5vw, 4rem); }
+.marca .lead { margin: 16px 0 0; max-width: 46ch; }
 
-/* Linha de pulso que se desenha uma vez ao abrir a página */
+/* Linha de pulso (ECG) que se desenha uma vez ao abrir */
 .pulso { width: min(100%, 520px); height: auto; overflow: visible; }
 .pulso path {
-  fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 900; stroke-dashoffset: 900;
   animation: tracar 2.2s ease-out .2s forwards;
-  filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), .8));
+  filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), .4));
 }
 @keyframes tracar { to { stroke-dashoffset: 0; } }
 
 .painel { display: flex; flex-direction: column; justify-content: center; padding: clamp(24px, 5vw, 64px); }
 .cartao {
-  width: min(100%, 440px); margin: 0 auto; padding: 28px;
-  border: 1px solid var(--line); border-radius: 20px;
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  width: min(100%, 440px); margin: 0 auto; padding: 30px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 24px; border-radius: 12px; background: #0c1322; }
+.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 26px; border-radius: var(--radius-ctl); background: var(--field); }
 .abas button {
-  padding: 11px; border: 0; border-radius: 9px; background: transparent; color: var(--muted);
-  font: 600 1rem var(--font-display); cursor: pointer;
+  padding: 11px; border: 0; border-radius: 6px; background: transparent; color: var(--muted);
+  font: 600 .98rem var(--font-body); cursor: pointer; transition: background .15s, color .15s;
 }
 .abas button[aria-selected="true"] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
 
 .form { display: grid; gap: 18px; }
+.form .btn { width: 100%; margin-top: 4px; }
+.esqueci, .voltar-login { justify-self: center; font-size: .9rem; }
+.ajuda-reset { margin: 0 0 2px; color: var(--muted); font-size: .92rem; }
 .troca { width: min(100%, 440px); margin: 18px auto 0; color: var(--muted); font-size: .95rem; text-align: center; }
-.form .btn { width: 100%; }
 
 @media (max-width: 900px) {
   .login { grid-template-columns: 1fr; }
-  .marca { border-right: 0; border-bottom: 1px solid var(--line); padding: 28px 24px; }
-  .marca .logo { margin-bottom: 0; }
-  .marca h1 { max-width: none; font-size: 2rem; }
+  .marca { border-right: 0; border-bottom: 1px solid var(--line); padding: 28px 24px; gap: 18px; }
+  .marca-txt { margin-top: 0; }
+  .marca h1 { max-width: none; font-size: 2.1rem; }
   .pulso { display: none; }
 }
-
-/* Esqueci minha senha */
-.esqueci, .voltar-login { justify-self: center; font-size: .9rem; }
-.ajuda-reset { margin: 0 0 2px; color: var(--muted); font-size: .92rem; }
