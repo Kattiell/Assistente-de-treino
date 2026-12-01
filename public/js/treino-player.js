@@ -54,6 +54,15 @@ function montarPlayer(treino, opcoes = {}) {
     $("ex-reps").textContent = t.reps;
     $("ex-desc").textContent = t.descanso;
     if (obs) { obs.textContent = t.observacao || ""; obs.hidden = !t.observacao; }
+
+    // Corpo com o músculo trabalhado (se a página tiver o espaço e a lib estiver carregada)
+    const alvoCorpo = $("ex-corpo");
+    if (alvoCorpo && typeof corpoDoExercicio === "function") {
+      const fig = corpoDoExercicio(t.grupo, t.musculo);
+      alvoCorpo.replaceChildren(...(fig ? [fig] : []));
+      alvoCorpo.hidden = !fig;
+    }
+
     $("prog-txt").textContent = `Exercício ${atual + 1} de ${total}`;
     $("barra").style.width = (atual / total * 100) + "%";
 
