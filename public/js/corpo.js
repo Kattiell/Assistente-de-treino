@@ -146,3 +146,30 @@ function montarPainelCorpo(grupo, itens, todos) {
   atualizar();
   return painel;
 }
+
+// Corpo de um único exercício (só leitura), para o player de treino: acende o músculo trabalhado.
+// Devolve um <figure> ou null (sem a lib, ou o músculo não mapeado).
+function corpoDoExercicio(grupo, musculo) {
+  if (typeof BodyMuscles === "undefined") return null;
+  const { BodyChart, ViewSide } = BodyMuscles;
+  const m = MUSC[semAcento(grupo || "") + "|" + semAcento(musculo || "")];
+  if (!m) return null;
+
+  const fig = document.createElement("figure");
+  fig.className = "corpo-fig corpo-ex";
+  const alvo = document.createElement("div");
+  const cap = document.createElement("figcaption");
+  cap.textContent = m.vista === "frente" ? "Frente" : "Costas";
+  fig.append(alvo, cap);
+
+  const st = {};
+  m.ids.flatMap(comLados).forEach(id => { st[id] = { intensity: 0, selected: true }; });
+  new BodyChart(alvo, {
+    view: m.vista === "frente" ? ViewSide.FRONT : ViewSide.BACK,
+    bodyState: st,
+    enableTransitions: true,
+    showViewLabel: false,
+    ariaLabel: "Músculo trabalhado: " + (musculo || grupo)
+  });
+  return fig;
+}
