@@ -36,21 +36,33 @@ const paginaAdmin = async (req, res, next) =>
 
 // ---------- Professor (sessão própria: req.session.professor) ----------
 
-// Páginas do professor: sem login, vai para o login de professor
-const professorLogado = (req, res, next) =>
-  req.session.professor ? next() : res.redirect("/professor/login");
+// Professor logado E com a conta ainda ativa, conferido no banco a cada requisição (consulta
+// pela chave primária). Desativar ou apagar o professor encerra o acesso na hora, mesmo para
+// quem já estava logado: antes a sessão seguia valendo pelas 8 horas inteiras.
+async function professorAtivo(req) {
+  const p = req.session && req.session.professor;
+  if (!p) return false;
+  const [r] = await query("SELECT ativo FROM senky.professores WHERE id = $1", [p.id]);
+  if (!r || !r.ativo) {
+    delete req.session.professor;
+    return false;
+  }
+  return true;
+}
+
+const SESSAO_ENCERRADA = { erro: "Sessão expirada. Faça login novamente." };
+
+// Páginas do professor: sem login (ou com a conta desativada), vai para o login de professor
+const professorLogado = async (req, res, next) =>
+  (await professorAtivo(req)) ? next() : res.redirect("/professor/login");
 
 // API do professor: responde 401 em JSON
-const apiProfessor = (req, res, next) =>
-  req.session.professor
-    ? next()
-    : res.status(401).json({ erro: "Sessão expirada. Faça login novamente." });
+const apiProfessor = async (req, res, next) =>
+  (await professorAtivo(req)) ? next() : res.status(401).json(SESSAO_ENCERRADA);
 
 // Dados de apoio (esquemas, grupamentos, músculos) servem para aluno e professor
-const apiAlunoOuProfessor = (req, res, next) =>
-  req.session.user || req.session.professor
-    ? next()
-    : res.status(401).json({ erro: "Sessão expirada. Faça login novamente." });
+const apiAlunoOuProfessor = async (req, res, next) =>
+  (req.session.user || (await professorAtivo(req))) ? next() : res.status(401).json(SESSAO_ENCERRADA);
 
 module.exports = {
   logado, apiLogado, ehAdmin, exigirAdmin, paginaAdmin,
