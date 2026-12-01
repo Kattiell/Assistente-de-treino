@@ -84,9 +84,15 @@ a { color: inherit; }
 .campo .ajuda { color: var(--muted); font-size: .85rem; }
 .campo input[type="text"], .campo input[type="email"], .campo input[type="tel"],
 .campo input[type="password"], .campo select {
-  width: 100%; padding: 13px 14px; color: inherit; font: inherit;
+  width: 100%; min-height: 48px; padding: 13px 14px; color: inherit; font: inherit;
   background: var(--field); border: 1px solid var(--line-strong); border-radius: var(--radius-ctl);
   transition: border-color .15s, box-shadow .15s;
+}
+/* select com a mesma altura e um chevron próprio, no lugar da seta nativa */
+.campo select {
+  appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238f9bbd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
 }
 .campo input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
 .campo input:focus-visible, .campo select:focus-visible {
