@@ -43,3 +43,7 @@
   .marca h1 { max-width: none; font-size: 2rem; }
   .pulso { display: none; }
 }
+
+/* Esqueci minha senha */
+.esqueci, .voltar-login { justify-self: center; font-size: .9rem; }
+.ajuda-reset { margin: 0 0 2px; color: var(--muted); font-size: .92rem; }

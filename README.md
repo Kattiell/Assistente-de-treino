@@ -20,6 +20,8 @@ server.js                 servidor, sessão e páginas protegidas
 src/db.js                 conexão com o Postgres (pool único) e transações
 src/sessao-store.js       sessões de login guardadas no banco
 src/limite.js             limite de tentativas com contador no banco
+src/email.js              envio de e-mail por SMTP (recuperação de senha)
+src/routes/recuperacao.js esqueci a senha: pede o link e redefine
 src/cache.js              cache curto de esquemas e grupamentos
 src/util.js               validação de campos
 src/middleware/auth.js    login obrigatório e checagem de administrador
@@ -83,10 +85,22 @@ public/                   css/ e js/ (corpo.js e corpo.css: ilustração do corp
 - Trapézio e Lombar só aparecem no filtro depois que houver exercícios cadastrados para eles.
 - A ilustração reconhece os músculos pelo nome cadastrado na tabela `musculos`. Um músculo novo com outro nome continua funcionando nos cartões, mas não acende nada no desenho até ganhar uma zona em `public/js/corpo.js`.
 
+## Esqueci minha senha
+
+Aluno e professor têm "Esqueci minha senha" na tela de login. A pessoa informa o e-mail e recebe um link (`/recuperar-senha.html`) para criar uma senha nova. O link:
+
+- vale **1 hora** e serve **uma vez**;
+- o banco guarda só o hash do token (`senky.resets_senha`), nunca o link;
+- o código vai depois do `#`, então não chega ao servidor nem aos logs;
+- ao redefinir, as sessões abertas daquela conta são encerradas (quem estava logado com a senha antiga sai);
+- a resposta é sempre a mesma, exista ou não a conta, para não revelar quais e-mails têm cadastro.
+
+Para o e-mail sair, configure um SMTP (veja `.env.example`). O caminho gratuito é uma **senha de app do Gmail**: ative a verificação em 2 passos na conta Google, gere a senha em `myaccount.google.com/apppasswords` e preencha `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER` (o e-mail) e `SMTP_PASS` (a senha de app). Sem SMTP configurado, o pedido responde normalmente mas nenhum e-mail é enviado; `MAIL_TRANSPORT=console` mostra o link no log, só para teste.
+
 ## Publicar na Vercel
 
 1. Rode `sql/supabase.sql` no projeto do Supabase (passo 1 acima).
-2. Em *Settings > Environment Variables*, cadastre `SESSION_SECRET` e `DATABASE_URL` (a do *Transaction pooler*, porta 6543). Recomendado: `DB_CA_CERT` com o certificado do Supabase, para a conexão conferir o servidor do banco. Use segredos diferentes em Preview e Production, e não aponte o Preview para o banco de produção.
+2. Em *Settings > Environment Variables*, cadastre `SESSION_SECRET` e `DATABASE_URL` (e, para o "esqueci a senha" enviar e-mail, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `MAIL_FROM`) (a do *Transaction pooler*, porta 6543). Recomendado: `DB_CA_CERT` com o certificado do Supabase, para a conexão conferir o servidor do banco. Use segredos diferentes em Preview e Production, e não aponte o Preview para o banco de produção.
 3. O `vercel.json` põe a função em Cleveland (`cle1`), ao lado do banco no Supabase (`us-east-2`, Ohio). Se o banco mudar de região, troque para a mais próxima dele: cada consulta paga a distância entre os dois (ex.: `sa-east-1` → `gru1`).
 4. Depois do primeiro deploy, confira: `/` leva ao login, entrar funciona e continua logado ao recarregar algumas vezes, e `/t/<token>` abre o treino.
 

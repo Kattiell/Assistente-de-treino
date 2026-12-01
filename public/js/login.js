@@ -93,3 +93,45 @@ $("form-criar").addEventListener("submit", e => {
   if (convite && !dados.convite) return aviso(status, "Informe o código de convite.", "erro");
   enviar(e.target, status, API + "/cadastro", dados, "Criando sua conta…");
 });
+
+// ----- Esqueci minha senha (só nas telas que têm o formulário) -----
+const formRecuperar = $("form-recuperar");
+if (formRecuperar) {
+  const TIPO = document.body.dataset.tipo || "aluno";
+  const abasEl = document.querySelector(".abas");
+
+  const verRecuperar = ver => {
+    formRecuperar.hidden = !ver;
+    $("form-entrar").hidden = ver;
+    if (abasEl) abasEl.hidden = ver;
+    if (ver) {
+      $("r-email").value = $("e-email").value.trim();
+      $("r-email").focus();
+    } else {
+      mostrarAba("entrar");
+    }
+  };
+
+  const esqueci = $("link-esqueci");
+  const voltar = $("link-voltar-login");
+  if (esqueci) esqueci.addEventListener("click", e => { e.preventDefault(); verRecuperar(true); });
+  if (voltar) voltar.addEventListener("click", e => { e.preventDefault(); verRecuperar(false); });
+
+  formRecuperar.addEventListener("submit", async e => {
+    e.preventDefault();
+    const status = $("status-recuperar");
+    const email = $("r-email").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return aviso(status, "Informe um e-mail válido.", "erro");
+    const botao = formRecuperar.querySelector("button[type=submit]");
+    botao.disabled = true;
+    aviso(status, "Enviando…");
+    try {
+      const r = await post("/api/recuperar/solicitar", { email, tipo: TIPO }, { semRedirect: true });
+      if (r.ok) aviso(status, (r.corpo && r.corpo.mensagem) || "Se houver uma conta com esse e-mail, enviamos um link.", "ok");
+      else aviso(status, (r.corpo && r.corpo.erro) || "Não foi possível enviar. Tente novamente.", "erro");
+    } catch (_) {
+      aviso(status, "Sem conexão com o servidor. Tente novamente.", "erro");
+    }
+    botao.disabled = false;
+  });
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SENKY - Nova senha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/recuperar.css">
+</head>
+<body>
+
+<main class="reset-wrap">
+  <div class="reset-card">
+    <div class="logo"><i></i>SENKY</div>
+
+    <div id="area-form">
+      <h1>Criar nova senha</h1>
+      <p class="sub">Escolha uma senha nova para a sua conta.</p>
+      <form id="form-reset" novalidate>
+        <div class="campo">
+          <label for="senha">Nova senha</label>
+          <input id="senha" type="password" autocomplete="new-password" required>
+          <small class="ajuda">Mínimo de 8 caracteres.</small>
+        </div>
+        <div class="campo">
+          <label for="conf">Confirmar senha</label>
+          <input id="conf" type="password" autocomplete="new-password" required>
+        </div>
+        <button class="btn" type="submit">Salvar nova senha</button>
+        <div class="status" id="status" role="status"></div>
+      </form>
+    </div>
+
+    <div id="area-fim" hidden>
+      <h1>Senha alterada</h1>
+      <p class="sub">Pronto! Agora entre com a sua nova senha.</p>
+      <a class="btn" id="ir-login" href="/login-cadastro.html">Ir para o login</a>
+    </div>
+
+    <p class="voltar" id="sem-token" hidden>
+      Link inválido ou incompleto. Peça um novo na
+      <a class="link" id="link-login" href="/login-cadastro.html">tela de login</a>.
+    </p>
+  </div>
+</main>
+
+<script src="js/comum.js"></script>
+<script src="js/recuperar.js"></script>
+</body>
+</html>

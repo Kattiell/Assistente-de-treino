@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/login.css">
 </head>
-<body data-api="/api/professor" data-destino="/professor">
+<body data-api="/api/professor" data-destino="/professor" data-tipo="professor">
 
 <main class="login">
 
@@ -42,6 +42,7 @@
         </div>
         <button class="btn" type="submit">Entrar</button>
         <div class="status" id="status-entrar" role="status"></div>
+        <a href="#" class="link esqueci" id="link-esqueci">Esqueci minha senha</a>
       </form>
 
       <form class="form" id="form-criar" role="tabpanel" aria-labelledby="aba-criar" hidden novalidate>
@@ -74,6 +75,17 @@
         </div>
         <button class="btn" type="submit">Criar conta de professor</button>
         <div class="status" id="status-criar" role="status"></div>
+      </form>
+
+      <form class="form" id="form-recuperar" role="tabpanel" aria-label="Recuperar senha" hidden novalidate>
+        <p class="ajuda-reset">Informe seu e-mail e enviaremos um link para criar uma nova senha.</p>
+        <div class="campo">
+          <label for="r-email">E-mail</label>
+          <input id="r-email" type="email" autocomplete="email" maxlength="100" required>
+        </div>
+        <button class="btn" type="submit">Enviar link</button>
+        <a href="#" class="link voltar-login" id="link-voltar-login">Voltar para entrar</a>
+        <div class="status" id="status-recuperar" role="status"></div>
       </form>
 
     </div>
