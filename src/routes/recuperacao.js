@@ -4,7 +4,8 @@ const bcrypt = require("bcryptjs");
 const { query, transacao } = require("../db");
 const { EMAIL_RE, HASH_FALSO } = require("../util");
 const { limite } = require("../limite");
-const { enviarEmail } = require("../email");
+const { enviarEmail, verificarSmtp } = require("../email");
+const { apiLogado, exigirAdmin } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -124,6 +125,27 @@ router.post("/recuperar/redefinir", limitarRedefinir, async (req, res) => {
   } catch (err) {
     if (err instanceof LinkInvalido) return res.status(400).json({ erro: LINK_INVALIDO });
     throw err;
+  }
+});
+
+// Diagnóstico do SMTP (só administrador). Não envia e-mail nem revela a senha:
+// mostra tamanho e se tem espaço, para achar o erro de configuração do Gmail.
+router.get("/recuperar/diagnostico", apiLogado, exigirAdmin, async (req, res) => {
+  const pass = process.env.SMTP_PASS || "";
+  const config = {
+    SMTP_HOST: process.env.SMTP_HOST || "(vazio)",
+    SMTP_PORT: process.env.SMTP_PORT || "(padrão 587)",
+    SMTP_USER_definido: !!process.env.SMTP_USER,
+    SMTP_PASS_tamanho: pass.length,
+    SMTP_PASS_tem_espaco: /\s/.test(pass),
+    MAIL_FROM: process.env.MAIL_FROM || "(vazio, usa SMTP_USER)",
+    MAIL_TRANSPORT: process.env.MAIL_TRANSPORT || "smtp"
+  };
+  try {
+    const envio = await verificarSmtp();
+    res.json({ ok: true, envio, config });
+  } catch (err) {
+    res.json({ ok: false, erro: err.message, config });
   }
 });
 

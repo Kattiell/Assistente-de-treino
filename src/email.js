@@ -36,3 +36,12 @@ async function enviarEmail({ para, assunto, texto, html }) {
 }
 
 module.exports = { enviarEmail };
+
+// Testa o login SMTP sem enviar e-mail. Lança se falhar (quem chama trata).
+async function verificarSmtp() {
+  const t = getTransporte();
+  if (!t) return { modo: "console", observacao: "MAIL_TRANSPORT=console: nenhum e-mail é enviado." };
+  await t.verify();
+  return { modo: "smtp", ok: true };
+}
+module.exports.verificarSmtp = verificarSmtp;
