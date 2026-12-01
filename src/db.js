@@ -7,8 +7,19 @@ const naVercel = !!process.env.VERCEL;
 function lerUrl() {
   const bruta = process.env.DATABASE_URL;
   if (!bruta) throw new Error("Defina DATABASE_URL no arquivo .env ou nas variáveis da Vercel.");
+  let url;
+  try {
+    url = new URL(bruta.trim());
+  } catch (_) {
+    // O erro original do Node traz a URL inteira (com a senha) e iria parar no log
+    throw new Error(
+      "DATABASE_URL inválida. Use o endereço do Supabase (Connect > Transaction pooler), " +
+      "começando com postgresql://. Senha com @ # / ? : % precisa ser trocada ou codificada.");
+  }
+  if (!/^postgres(ql)?:$/.test(url.protocol)) {
+    throw new Error("DATABASE_URL precisa começar com postgresql:// (é o endereço do Supabase).");
+  }
   // O SSL é configurado abaixo; um sslmode na URL passaria por cima dessa configuração
-  const url = new URL(bruta);
   url.searchParams.delete("sslmode");
   return url;
 }
