@@ -58,12 +58,12 @@ router.post("/recuperar/solicitar", limitarSolicitar, async (req, res) => {
   const t = TIPOS[tipo];
   if (!EMAIL_RE.test(email) || email.length > 100) return res.status(400).json({ erro: "Informe um e-mail válido." });
 
-  const base = origem(req);
-  // Fora do caminho da resposta: não trava o usuário nem deixa o tempo denunciar se o e-mail existe
-  (async () => {
-    try {
-      const [conta] = await query(`SELECT id, nome FROM senky.${t.tabela} WHERE email = $1`, [email]);
-      if (!conta) return;
+  // O envio é feito ANTES de responder: em serverless (Vercel) a função congela assim que
+  // responde, então o que ficasse para depois não rodaria. Qualquer erro é registrado e
+  // engolido — a resposta é sempre a mesma, exista ou não a conta.
+  try {
+    const [conta] = await query(`SELECT id, nome FROM senky.${t.tabela} WHERE email = $1`, [email]);
+    if (conta) {
       const token = novoToken();
       await transacao(async c => {
         await c.query("DELETE FROM senky.resets_senha WHERE tipo = $1 AND conta_id = $2 AND usado_em IS NULL", [tipo, conta.id]);
@@ -72,13 +72,13 @@ router.post("/recuperar/solicitar", limitarSolicitar, async (req, res) => {
            VALUES ($1, $2, $3, $4, now() + make_interval(mins => $5))`,
           [tipo, conta.id, email, hashToken(token), VALIDADE_MIN]);
       });
-      const link = `${base}/recuperar-senha.html#token=${token}&tipo=${tipo}`;
+      const link = `${origem(req)}/recuperar-senha.html#token=${token}&tipo=${tipo}`;
       const { texto, html } = corpoEmail(conta.nome, t.conta, link);
       await enviarEmail({ para: email, assunto: "Recuperar a senha — SENKY", texto, html });
-    } catch (err) {
-      console.error("Recuperação de senha:", err.message);
     }
-  })();
+  } catch (err) {
+    console.error("Recuperação de senha:", err.message);
+  }
 
   res.json(GENERICA);
 });
