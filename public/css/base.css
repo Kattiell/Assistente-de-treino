@@ -2,19 +2,20 @@
    Identidade "Human Performance System": Carbon/Graphite/Volt/Jade, tipografia editorial.
    Cada tela tem seu CSS por cima. */
 :root {
-  --bg: #101412;            /* Carbon  — fundo principal */
-  --surface: #1c2420;       /* Graphite — superfícies */
-  --surface-2: #232c27;     /* Graphite claro — realce de superfície */
-  --field: #161d19;         /* fundo de campos e inputs */
-  --line: #273029;          /* borda sutil */
-  --line-strong: #344139;   /* Edge — borda */
-  --text: #e9ebe2;          /* Chalk — texto e contraste */
-  --muted: #a6b1a8;         /* Muted — texto secundário */
-  --accent: #c7f36b;        /* Volt — ação e seleção */
-  --accent-rgb: 199, 243, 107;
-  --on-accent: #101412;     /* texto sobre Volt (Carbon) */
-  --ok: #4d9e89;            /* Jade — evolução/sucesso */
-  --err: #ef805f;           /* Coral — alerta */
+  /* Paleta original do SENKY (azul-escuro + ciano) */
+  --bg: #070b14;
+  --surface: #10172a;
+  --surface-2: #151e36;
+  --field: #0c1322;         /* fundo de campos e inputs */
+  --line: rgba(160, 185, 255, .14);
+  --line-strong: rgba(160, 185, 255, .3);
+  --text: #e8edff;
+  --muted: #8f9bbd;
+  --accent: #22e1ff;        /* ciano — ação e seleção */
+  --accent-rgb: 34, 225, 255;
+  --on-accent: #05101c;     /* texto sobre o ciano */
+  --ok: #3dffa2;
+  --err: #ff6b8e;
   --radius: 14px;           /* superfícies */
   --radius-ctl: 8px;        /* controles */
   --font-display: "Barlow Condensed", system-ui, sans-serif;
@@ -30,10 +31,10 @@ body {
   margin: 0; min-height: 100vh;
   font: 16px/1.55 var(--font-body); color: var(--text); background-color: var(--bg);
   background-image:
-    radial-gradient(1100px 620px at 92% -10%, rgba(var(--accent-rgb), .06), transparent 60%),
-    linear-gradient(rgba(233, 235, 226, .018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(233, 235, 226, .018) 1px, transparent 1px);
-  background-size: auto, 48px 48px, 48px 48px;
+    radial-gradient(900px 520px at 88% -8%, rgba(var(--accent-rgb), .18), transparent 62%),
+    linear-gradient(rgba(160, 185, 255, .04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160, 185, 255, .04) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
   background-attachment: fixed;
 }
 
@@ -42,7 +43,7 @@ h1 { font-size: clamp(1.9rem, 4.4vw, 2.9rem); line-height: 1.04; text-transform:
 h1:focus { outline: none; }
 .lead { margin: 12px 0 32px; max-width: 58ch; color: var(--muted); font-size: 1.05rem; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* Rótulo editorial (kicker) */
 .kicker {
@@ -56,7 +57,7 @@ a { color: inherit; }
 .top { display: flex; align-items: center; gap: 18px; padding: 18px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--line); }
 .top nav { margin-left: auto; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .logo { display: flex; align-items: center; gap: 12px; font: 700 1.35rem var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
-.logo i { width: 13px; height: 13px; border: 2px solid var(--accent); transform: rotate(45deg); box-shadow: 0 0 10px rgba(var(--accent-rgb), .35); }
+.logo i { width: 14px; height: 14px; border: 2px solid var(--accent); transform: rotate(45deg); box-shadow: 0 0 14px rgba(var(--accent-rgb), .7); }
 .link { color: var(--accent); font: 600 .95rem var(--font-body); text-decoration: none; }
 .link:hover { text-decoration: underline; }
 .usuario { color: var(--muted); font-size: .95rem; }
@@ -68,7 +69,7 @@ a { color: inherit; }
   display: inline-block; padding: 13px 26px; border: 0; border-radius: var(--radius-ctl);
   font: 700 1rem var(--font-body); text-decoration: none; text-align: center; cursor: pointer;
   color: var(--on-accent); background: var(--accent);
-  box-shadow: 0 1px 0 rgba(var(--accent-rgb), .25);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .5), 0 8px 28px -8px rgba(var(--accent-rgb), .6);
   transition: transform .15s, filter .15s, opacity .15s;
 }
 .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
@@ -89,7 +90,7 @@ a { color: inherit; }
 }
 .campo input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
 .campo input:focus-visible, .campo select:focus-visible {
-  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .22);
+  outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--line-strong);
 }
 .campo select:disabled { opacity: .5; }
 .campo [aria-invalid="true"] { border-color: var(--err); }
