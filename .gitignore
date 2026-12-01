@@ -1,2 +1,7 @@
 node_modules
+.vercel
+
+# Variáveis de ambiente: nenhum arquivo .env vai para o git, só o modelo
 .env
+.env.*
+!.env.example
