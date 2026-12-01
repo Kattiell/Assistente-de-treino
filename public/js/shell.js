@@ -12,7 +12,6 @@
     if (!r.ok) return;
     const usuario = $("usuario");
     if (usuario) usuario.textContent = String(r.corpo.nome).split(" ")[0];
-    const admin = $("admin-link");
-    if (admin && r.corpo.admin) admin.hidden = false;
+    if (r.corpo.admin) document.querySelectorAll(".so-admin").forEach(el => { el.hidden = false; });
   } catch (_) { /* sem nome no cabeçalho: o resto da tela segue normal */ }
 })();

@@ -29,7 +29,7 @@ async function ehAdmin(req) {
 const exigirAdmin = async (req, res, next) =>
   (await ehAdmin(req))
     ? next()
-    : res.status(403).json({ erro: "Apenas administradores podem cadastrar exercícios." });
+    : res.status(403).json({ erro: "Apenas administradores podem fazer isso." });
 
 const paginaAdmin = async (req, res, next) =>
   (await ehAdmin(req)) ? next() : res.redirect("/objetivo.html");

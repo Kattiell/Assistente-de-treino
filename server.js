@@ -10,6 +10,7 @@ const treinoRoutes = require("./src/routes/treino");
 const exerciciosRoutes = require("./src/routes/exercicios");
 const professorAuthRoutes = require("./src/routes/professor-auth");
 const professorTreinosRoutes = require("./src/routes/professor-treinos");
+const convitesRoutes = require("./src/routes/convites");
 const { router: publicoRoutes, protegerLink } = require("./src/routes/publico");
 
 const PORT = process.env.PORT || 3000;
@@ -101,6 +102,7 @@ app.get("/login-cadastro.html", (req, res, next) =>
 app.get("/objetivo.html", ...pagina("objetivo.html", logado));
 app.get("/treino.html", ...pagina("treino.html", logado));
 app.get("/exercicios.html", ...pagina("exercicios.html", logado, paginaAdmin));
+app.get("/convites.html", ...pagina("convites.html", logado, paginaAdmin));
 
 // ---------- Professor ----------
 app.get("/professor/login", (req, res, next) =>
@@ -116,6 +118,7 @@ app.use("/api", treinoRoutes);
 app.use("/api", exerciciosRoutes);
 app.use("/api", professorAuthRoutes);
 app.use("/api", professorTreinosRoutes);
+app.use("/api", convitesRoutes);
 app.use("/api", publicoRoutes);
 app.use("/api", (req, res) => res.status(404).json({ erro: "Rota não encontrada." }));
 

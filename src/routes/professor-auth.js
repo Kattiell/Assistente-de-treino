@@ -1,23 +1,25 @@
-const crypto = require("crypto");
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const { query, DUPLICADO } = require("../db");
+const { query, transacao, DUPLICADO } = require("../db");
 const { apiProfessor } = require("../middleware/auth");
 const { EMAIL_RE, formatarTelefone, HASH_FALSO } = require("../util");
 const { limite } = require("../limite");
+const { hashCodigo, codigoValido } = require("../convites");
 
 const router = express.Router();
 
 const limitar = limite("professor-auth", { limit: 30 });
 
-// Compara o código de convite em tempo constante (não revela quantos caracteres acertou)
-function conviteConfere(informado) {
-  const esperado = process.env.PROFESSOR_CONVITE || "";
-  if (!esperado) return false;
-  const a = crypto.createHash("sha256").update(String(informado)).digest();
-  const b = crypto.createHash("sha256").update(esperado).digest();
-  return crypto.timingSafeEqual(a, b);
-}
+// Inválido, expirado, revogado, já usado ou de outro e-mail recebem a mesma resposta,
+// para não dar pista de qual é o caso
+const CONVITE_INVALIDO = "Convite inválido, expirado ou de outro e-mail. Peça um novo ao administrador.";
+
+// Convite pendente, dentro da validade, feito para este e-mail
+const SQL_CONVITE = `SELECT id FROM senky.convites_professor
+  WHERE codigo_hash = $1 AND email = $2
+    AND usado_em IS NULL AND revogado_em IS NULL AND expira_em > now()`;
+
+class ConviteInvalido extends Error {}
 
 // Sessão nova só com o professor (se havia aluno logado neste navegador, ele sai)
 const iniciarSessao = (req, p) => new Promise((ok, falha) => {
@@ -28,18 +30,15 @@ const iniciarSessao = (req, p) => new Promise((ok, falha) => {
   });
 });
 
+// Cadastro só com convite individual: o código vale para o e-mail convidado, uma única vez
 router.post("/professor/cadastro", limitar, async (req, res) => {
-  if (!process.env.PROFESSOR_CONVITE) {
-    return res.status(403).json({ erro: "O cadastro de professores está fechado no momento." });
-  }
-
   const b = req.body || {};
   const nome = String(b.nome ?? "").trim().replace(/\s+/g, " ");
   const email = String(b.email ?? "").trim().toLowerCase();
   const digitos = String(b.telefone ?? "").replace(/\D/g, "");
   const senha = String(b.senha ?? "");
   const confirmacao = String(b.confirmacao ?? "");
-  const convite = String(b.convite ?? "").trim();
+  const convite = String(b.convite ?? "");
 
   if (nome.length < 3 || nome.length > 100) return res.status(400).json({ erro: "Informe seu nome completo (3 a 100 caracteres)." });
   if (!EMAIL_RE.test(email) || email.length > 100) return res.status(400).json({ erro: "Informe um e-mail válido." });
@@ -47,7 +46,12 @@ router.post("/professor/cadastro", limitar, async (req, res) => {
   if (senha.length < 8) return res.status(400).json({ erro: "A senha precisa ter ao menos 8 caracteres." });
   if (Buffer.byteLength(senha) > 72) return res.status(400).json({ erro: "A senha pode ter no máximo 72 caracteres." });
   if (senha !== confirmacao) return res.status(400).json({ erro: "A confirmação não confere com a senha." });
-  if (!conviteConfere(convite)) return res.status(403).json({ erro: "Código de convite inválido." });
+  if (!codigoValido(convite)) return res.status(403).json({ erro: CONVITE_INVALIDO });
+
+  const codigoHash = hashCodigo(convite);
+  // Confere antes de gastar o bcrypt; dentro da transação confere de novo, com trava
+  const previo = await query(SQL_CONVITE, [codigoHash, email]);
+  if (!previo.length) return res.status(403).json({ erro: CONVITE_INVALIDO });
 
   const existe = await query("SELECT 1 FROM senky.professores WHERE email = $1", [email]);
   if (existe.length) return res.status(409).json({ erro: "Já existe uma conta de professor com esse e-mail." });
@@ -55,11 +59,21 @@ router.post("/professor/cadastro", limitar, async (req, res) => {
   const hash = await bcrypt.hash(senha, 12);
   let novo;
   try {
-    [novo] = await query(
-      `INSERT INTO senky.professores (nome, email, telefone, senha) VALUES ($1, $2, $3, $4)
-       RETURNING id, nome, email`,
-      [nome, email, formatarTelefone(digitos), hash]);
+    novo = await transacao(async c => {
+      // FOR UPDATE: dois cadastros ao mesmo tempo com o mesmo convite, só um passa
+      const conv = await c.query(SQL_CONVITE + " FOR UPDATE", [codigoHash, email]);
+      if (!conv.rows.length) throw new ConviteInvalido();
+      const r = await c.query(
+        `INSERT INTO senky.professores (nome, email, telefone, senha) VALUES ($1, $2, $3, $4)
+         RETURNING id, nome, email`,
+        [nome, email, formatarTelefone(digitos), hash]);
+      await c.query(
+        "UPDATE senky.convites_professor SET usado_em = now(), professor_id = $2 WHERE id = $1",
+        [conv.rows[0].id, r.rows[0].id]);
+      return r.rows[0];
+    });
   } catch (err) {
+    if (err instanceof ConviteInvalido) return res.status(403).json({ erro: CONVITE_INVALIDO });
     if (err.code === DUPLICADO) {
       return res.status(409).json({ erro: "Já existe uma conta de professor com esse e-mail." });
     }

@@ -39,7 +39,7 @@ public/                   css/ e js/ (corpo.js e corpo.css: ilustração do corp
 ## Como colocar para rodar
 
 1. **Banco:** no Supabase, abra *SQL Editor > New query*, cole `sql/supabase.sql` inteiro e clique em *Run*. Ele cria as tabelas no schema `senky`, os 6 grupamentos, os 18 músculos, os 19 exercícios e os 3 esquemas, e no fim lista os exercícios para conferência. **Confira séries, repetições e descanso dos esquemas** (estão marcados no script).
-2. **Configuração:** copie `.env.example` para `.env` e preencha `SESSION_SECRET`, `PROFESSOR_CONVITE` e `DATABASE_URL` (Supabase > *Connect* > *Transaction pooler*).
+2. **Configuração:** copie `.env.example` para `.env` e preencha `SESSION_SECRET` e `DATABASE_URL` (Supabase > *Connect* > *Transaction pooler*).
 3. **Instalar e subir:**
    ```
    npm install
@@ -51,7 +51,14 @@ public/                   css/ e js/ (corpo.js e corpo.css: ilustração do corp
 
 ## Perfil professor
 
-1. **Convite:** no `.env`, defina `PROFESSOR_CONVITE` com um código e passe só para os professores que podem criar conta. Sem esse valor, o cadastro de professor fica fechado (o login continua funcionando).
+1. **Convite individual:** o administrador abre `/convites.html` (link "Convites de professor" no topo), informa o e-mail do professor e a validade (1 a 30 dias) e envia o link gerado (copiar ou WhatsApp). O convite:
+   - vale **só para aquele e-mail**: repassado, não serve para outra pessoa;
+   - vale **uma vez**: depois do cadastro, deixa de existir;
+   - **expira** na data escolhida e pode ser **revogado** enquanto estiver pendente; gerar outro para o mesmo e-mail anula o anterior;
+   - fica no banco só como hash (`senky.convites_professor`): o código aparece uma única vez, na hora de gerar;
+   - vai no link depois do `#`, então não chega ao servidor nem aos logs; a tela de cadastro preenche e apaga da barra de endereço.
+
+   Sem convite válido não há cadastro de professor. Quem já tem conta entra normalmente com e-mail e senha.
 2. **Endereços:**
    - `/professor/login`: entrar ou criar conta de professor (também há um link na tela de login do aluno)
    - `/professor`: painel com os treinos (copiar link, WhatsApp, editar, desativar, excluir)
@@ -79,7 +86,7 @@ public/                   css/ e js/ (corpo.js e corpo.css: ilustração do corp
 ## Publicar na Vercel
 
 1. Rode `sql/supabase.sql` no projeto do Supabase (passo 1 acima).
-2. Em *Settings > Environment Variables*, cadastre `SESSION_SECRET`, `PROFESSOR_CONVITE` e `DATABASE_URL` (a do *Transaction pooler*, porta 6543). Recomendado: `DB_CA_CERT` com o certificado do Supabase, para a conexão conferir o servidor do banco. Use segredos diferentes em Preview e Production, e não aponte o Preview para o banco de produção.
+2. Em *Settings > Environment Variables*, cadastre `SESSION_SECRET` e `DATABASE_URL` (a do *Transaction pooler*, porta 6543). Recomendado: `DB_CA_CERT` com o certificado do Supabase, para a conexão conferir o servidor do banco. Use segredos diferentes em Preview e Production, e não aponte o Preview para o banco de produção.
 3. O `vercel.json` põe a função em Cleveland (`cle1`), ao lado do banco no Supabase (`us-east-2`, Ohio). Se o banco mudar de região, troque para a mais próxima dele: cada consulta paga a distância entre os dois (ex.: `sa-east-1` → `gru1`).
 4. Depois do primeiro deploy, confira: `/` leva ao login, entrar funciona e continua logado ao recarregar algumas vezes, e `/t/<token>` abre o treino.
 
