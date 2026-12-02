@@ -37,22 +37,47 @@ async function carregarBase() {
   }
 }
 
+function avisoMusculos(texto) {
+  const area = $("musculos");
+  area.replaceChildren();
+  const p = document.createElement("p");
+  p.className = "vazio";
+  p.textContent = texto;
+  area.append(p);
+}
+
 async function carregarMusculos() {
-  const sel = $("musculo");
+  const area = $("musculos");
   const chave = $("grupamento").value;
-  sel.replaceChildren();
-  if (!chave) {
-    opcao(sel, "", "Escolha o grupamento primeiro");
-    sel.disabled = true;
-    return;
-  }
-  opcao(sel, "", "Não especificar");
-  sel.disabled = false;
+  if (!chave) { avisoMusculos("Escolha o grupamento primeiro."); return; }
+
+  avisoMusculos("Carregando músculos…");
   try {
     const r = await api("/api/musculos?grupos=" + encodeURIComponent(chave));
-    if (r.ok) r.corpo.forEach(m => opcao(sel, m.id, m.nome));
-  } catch (_) { /* segue só com "Não especificar" */ }
+    if (!r.ok) { avisoMusculos("Não foi possível carregar os músculos deste grupamento."); return; }
+    if (!r.corpo.length) { avisoMusculos("Este grupamento ainda não tem músculos específicos cadastrados."); return; }
+
+    area.replaceChildren();
+    r.corpo.forEach(m => {
+      const label = document.createElement("label");
+      label.className = "opcao";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.name = "musculo";
+      input.value = m.id;
+      const texto = document.createElement("span");
+      texto.textContent = m.nome;
+      label.append(input, texto);
+      area.append(label);
+    });
+  } catch (err) {
+    if (err.message !== "sessao") avisoMusculos("Não foi possível carregar os músculos deste grupamento.");
+  }
 }
+
+// Ids dos músculos marcados, na ordem da tela (o primeiro é o principal)
+const musculosMarcados = () =>
+  [...document.querySelectorAll('#musculos input[name="musculo"]:checked')];
 
 function validar() {
   const nome = $("nome").value.trim().replace(/\s+/g, " ");
@@ -73,24 +98,25 @@ function validar() {
   }
   if (!marcados.length) return { erro: "Selecione ao menos um esquema." };
 
+  const musculos = musculosMarcados();
   return {
     dados: {
       nome,
       grupamento: $("grupamento").value,
-      musculoId: $("musculo").value ? Number($("musculo").value) : null,
+      musculoIds: musculos.map(i => Number(i.value)),
       esquemas: marcados
-    }
+    },
+    nomesMusculos: musculos.map(i => i.parentNode.querySelector("span").textContent)
   };
 }
 
-function registrarRecente(dados) {
+function registrarRecente(dados, nomesMusculos) {
   const li = document.createElement("li");
   const nome = document.createElement("strong");
   nome.textContent = dados.nome;
   const detalhe = document.createElement("span");
-  const musculo = $("musculo").selectedOptions[0];
   const partes = [gruposNomes[dados.grupamento]];
-  if (dados.musculoId) partes.push(musculo.textContent);
+  if (nomesMusculos && nomesMusculos.length) partes.push(nomesMusculos.join(", "));
   partes.push(dados.esquemas.map(e => infoObjetivo(e).nome).join(", "));
   detalhe.textContent = partes.join(" | ");
   li.append(nome, detalhe);
@@ -112,7 +138,7 @@ $("form-ex").addEventListener("submit", async e => {
     const r = await post("/api/exercicios", v.dados);
     if (r.ok) {
       aviso(status, `Exercício "${v.dados.nome}" cadastrado.`, "ok");
-      registrarRecente(v.dados);
+      registrarRecente(v.dados, v.nomesMusculos);
       $("nome").value = "";   // mantém grupamento, músculo e esquemas para cadastrar o próximo
       $("nome").focus();
     } else {

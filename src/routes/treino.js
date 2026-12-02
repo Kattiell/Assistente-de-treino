@@ -48,10 +48,11 @@ router.get("/musculos", apiAlunoOuProfessor, async (req, res) => {
      JOIN senky.grupamentos g ON g.id = m.grupamento_id
      WHERE g.chave = ANY($1::text[])
        AND ($2::text IS NULL OR EXISTS (
-         SELECT 1 FROM senky.exercicios e
+         SELECT 1 FROM senky.exercicio_musculo em
+         JOIN senky.exercicios e ON e.id = em.exercicio_id
          JOIN senky.exercicio_esquema ee ON ee.exercicio_id = e.id
          JOIN senky.esquemas s ON s.id = ee.esquema_id
-         WHERE e.musculo_id = m.id AND e.ativo AND s.objetivo = $2))
+         WHERE em.musculo_id = m.id AND e.ativo AND s.objetivo = $2))
      ORDER BY g.id, m.id`,
     [grupos, objetivo || null]);
   res.json(musculos);
@@ -80,7 +81,8 @@ router.get("/treino", apiLogado, async (req, res) => {
      JOIN senky.exercicio_esquema ee ON ee.exercicio_id = e.id AND ee.esquema_id = $1
      LEFT JOIN senky.musculos mu ON mu.id = e.musculo_id
      WHERE e.ativo AND g.chave = ANY($2::text[])
-       AND (e.musculo_id = ANY($3::int[])
+       AND (EXISTS (SELECT 1 FROM senky.exercicio_musculo em
+                    WHERE em.exercicio_id = e.id AND em.musculo_id = ANY($3::int[]))
             OR NOT EXISTS (SELECT 1 FROM senky.musculos f
                            WHERE f.grupamento_id = e.grupamento_id AND f.id = ANY($3::int[])))
      ORDER BY e.ordem, e.id`,
