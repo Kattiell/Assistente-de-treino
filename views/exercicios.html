@@ -35,20 +35,20 @@
       <small class="ajuda">Entre 3 e 100 caracteres. Exemplo: Encolhimento com halteres.</small>
     </div>
 
-    <div class="linha">
-      <div class="campo">
-        <label for="grupamento">Grupamento</label>
-        <select id="grupamento" required>
-          <option value="">Carregando…</option>
-        </select>
-      </div>
-      <div class="campo">
-        <label for="musculo">Músculo específico</label>
-        <select id="musculo" disabled>
-          <option value="">Escolha o grupamento primeiro</option>
-        </select>
-      </div>
+    <div class="campo">
+      <label for="grupamento">Grupamento</label>
+      <select id="grupamento" required>
+        <option value="">Carregando…</option>
+      </select>
     </div>
+
+    <fieldset class="campo">
+      <legend>Músculos trabalhados</legend>
+      <small class="ajuda">Marque um ou mais. Um exercício pode trabalhar vários músculos ao mesmo tempo. O primeiro marcado é o principal (usado no rótulo e no desenho). Pode deixar sem marcar nenhum.</small>
+      <div class="opcoes" id="musculos" aria-live="polite">
+        <p class="vazio" id="musculos-vazio">Escolha o grupamento primeiro.</p>
+      </div>
+    </fieldset>
 
     <fieldset class="campo">
       <legend>Esquemas em que o exercício entra</legend>

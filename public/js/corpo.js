@@ -39,7 +39,17 @@ const MUSC = {
   "triceps|cabeca longa": { vista: "costas", ids: ["triceps-long"],
     desc: "Parte de trás do braço, do lado de dentro. Trabalha no tríceps francês e no tríceps testa." },
   "triceps|cabeca lateral e medial": { vista: "costas", ids: ["triceps-lateral"],
-    desc: "Parte de trás do braço, do lado de fora e do meio. Trabalha no tríceps na polia e nas extensões." }
+    desc: "Parte de trás do braço, do lado de fora e do meio. Trabalha no tríceps na polia e nas extensões." },
+  "antebraco|flexores do antebraco": { vista: "frente", ids: ["forearm-flexors"],
+    desc: "Parte interna do antebraço. Fecha a mão e dobra o punho; trabalha na rosca de punho e na pegada." },
+  "antebraco|extensores do antebraco": { vista: "frente", ids: ["forearm-extensors"],
+    desc: "Parte externa do antebraço. Abre a mão e estende o punho; trabalha na rosca de punho inversa." },
+  "abdomen|reto abdominal superior": { vista: "frente", ids: ["abs-upper"],
+    desc: "Parte de cima do abdômen. Trabalha nos abdominais de tronco, como o crunch." },
+  "abdomen|reto abdominal inferior": { vista: "frente", ids: ["abs-lower"],
+    desc: "Parte de baixo do abdômen. Trabalha na elevação de pernas e no abdominal infra." },
+  "abdomen|obliquos": { vista: "frente", ids: ["obliques"],
+    desc: "Laterais da barriga. Giram e inclinam o tronco; trabalham na prancha lateral e nas rotações." }
 };
 
 const DESC_TODOS = "Treina o grupamento inteiro, com todos os músculos destacados no desenho.";
