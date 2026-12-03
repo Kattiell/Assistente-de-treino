@@ -19,6 +19,12 @@
 .recentes { margin-top: 44px; }
 .recentes h2 { margin-bottom: 14px; font-size: 1.15rem; font-weight: 600; }
 .recentes ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.recentes li { display: grid; gap: 3px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
-.recentes li strong { font-weight: 600; }
+.recentes > .ajuda { display: block; margin: -6px 0 14px; color: var(--muted); font-size: .9rem; }
+.recentes > .status:not(:empty) { margin-bottom: 14px; }
+.recentes li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--surface); }
+.recentes li .info { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.recentes li strong { font-weight: 600; overflow-wrap: anywhere; }
 .recentes li span { color: var(--muted); font-size: .88rem; }
+.recentes li.vazio { color: var(--muted); }
+.recentes li .excluir { flex-shrink: 0; }
+.recentes li .excluir:hover:not(:disabled) { color: #ff6b6b; box-shadow: inset 0 0 0 1px #ff6b6b; }
