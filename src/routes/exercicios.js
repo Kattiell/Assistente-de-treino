@@ -9,6 +9,60 @@ const router = express.Router();
 const limitarCadastro = limite("exercicios", { limit: 60 });
 
 const JA_EXISTE = "Já existe um exercício com esse nome neste grupamento.";
+const JA_EXCLUIDO = "Já existiu um exercício com esse nome neste grupamento. Ele foi excluído, " +
+  "mas continua em treinos de professores. Use outro nome.";
+
+// Exercícios ativos de um grupamento, para a lista de cadastrados (só administrador)
+router.get("/exercicios", apiLogado, exigirAdmin, async (req, res) => {
+  const grupamento = String(req.query.grupamento ?? "").trim();
+  if (!CHAVE.test(grupamento)) return res.status(400).json({ erro: "Escolha o grupamento." });
+
+  const linhas = await query(
+    `SELECT e.id, e.nome,
+            COALESCE((SELECT array_agg(m.nome ORDER BY (m.id = e.musculo_id) DESC, m.id)
+                      FROM senky.exercicio_musculo em
+                      JOIN senky.musculos m ON m.id = em.musculo_id
+                      WHERE em.exercicio_id = e.id), '{}') AS musculos,
+            COALESCE((SELECT array_agg(s.objetivo ORDER BY s.id)
+                      FROM senky.exercicio_esquema ee
+                      JOIN senky.esquemas s ON s.id = ee.esquema_id
+                      WHERE ee.exercicio_id = e.id), '{}') AS esquemas
+     FROM senky.exercicios e
+     JOIN senky.grupamentos g ON g.id = e.grupamento_id
+     WHERE g.chave = $1 AND e.ativo
+     ORDER BY e.ordem DESC`,
+    [grupamento]);
+  res.json(linhas);
+});
+
+// Exclusão de exercício (só administrador). Se já estiver em treino de professor, não dá para
+// apagar (o link do aluno quebraria): ele é só desativado e some dos treinos novos.
+router.delete("/exercicios/:id", apiLogado, exigirAdmin, limitarCadastro, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0 || id >= 2147483647) {
+    return res.status(400).json({ erro: "Exercício inválido." });
+  }
+
+  const resultado = await transacao(async c => {
+    const ex = await c.query("SELECT ativo FROM senky.exercicios WHERE id = $1 FOR UPDATE", [id]);
+    if (!ex.rows.length || !ex.rows[0].ativo) return "nao-existe";
+    const uso = await c.query("SELECT 1 FROM senky.treinos_professor_itens WHERE exercicio_id = $1 LIMIT 1", [id]);
+    if (uso.rows.length) {
+      await c.query("UPDATE senky.exercicios SET ativo = false WHERE id = $1", [id]);
+      return "desativado";
+    }
+    await c.query("DELETE FROM senky.exercicios WHERE id = $1", [id]);   // esquemas e músculos vão junto (cascade)
+    return "apagado";
+  });
+
+  if (resultado === "nao-existe") return res.status(404).json({ erro: "Exercício não encontrado." });
+  res.json({
+    id,
+    resultado,
+    mensagem: resultado === "apagado" ? "Exercício excluído."
+      : "Exercício excluído dos treinos novos. Ele continua nos treinos de professores que já o usam."
+  });
+});
 
 // Cadastro de exercício (só administrador)
 router.post("/exercicios", apiLogado, exigirAdmin, limitarCadastro, async (req, res) => {
@@ -49,8 +103,8 @@ router.post("/exercicios", apiLogado, exigirAdmin, limitarCadastro, async (req, 
   const es = await query("SELECT id FROM senky.esquemas WHERE objetivo = ANY($1::text[])", [esquemas]);
   if (es.length !== esquemas.length) return res.status(400).json({ erro: "Esquema inválido." });
 
-  const dup = await query("SELECT 1 FROM senky.exercicios WHERE grupamento_id = $1 AND nome = $2", [g.id, nome]);
-  if (dup.length) return res.status(409).json({ erro: JA_EXISTE });
+  const [dup] = await query("SELECT ativo FROM senky.exercicios WHERE grupamento_id = $1 AND nome = $2", [g.id, nome]);
+  if (dup) return res.status(409).json({ erro: dup.ativo ? JA_EXISTE : JA_EXCLUIDO });
 
   // O primeiro músculo escolhido vira o principal (rótulo e desenho); todos entram na tabela nova
   const principal = musculoIds.length ? musculoIds[0] : null;

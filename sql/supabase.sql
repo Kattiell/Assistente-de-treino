@@ -197,6 +197,7 @@ from (values
   ('peito', 'Peitoral superior'), ('peito', 'Peitoral médio'), ('peito', 'Peitoral inferior'),
   ('ombro', 'Deltoide anterior'), ('ombro', 'Deltoide lateral'), ('ombro', 'Deltoide posterior'),
   ('pernas', 'Quadríceps'), ('pernas', 'Posteriores de coxa'), ('pernas', 'Glúteos'), ('pernas', 'Panturrilhas'),
+  ('pernas', 'Adutores'), ('pernas', 'Abdutores'),
   ('biceps', 'Bíceps braquial'), ('biceps', 'Braquial e braquiorradial'),
   ('triceps', 'Cabeça longa'), ('triceps', 'Cabeça lateral e medial'),
   ('antebraco', 'Flexores do antebraço'), ('antebraco', 'Extensores do antebraço'),

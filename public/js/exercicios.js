@@ -105,26 +105,81 @@ function validar() {
       grupamento: $("grupamento").value,
       musculoIds: musculos.map(i => Number(i.value)),
       esquemas: marcados
-    },
-    nomesMusculos: musculos.map(i => i.parentNode.querySelector("span").textContent)
+    }
   };
 }
 
-function registrarRecente(dados, nomesMusculos) {
+function itemVazio(texto) {
   const li = document.createElement("li");
-  const nome = document.createElement("strong");
-  nome.textContent = dados.nome;
-  const detalhe = document.createElement("span");
-  const partes = [gruposNomes[dados.grupamento]];
-  if (nomesMusculos && nomesMusculos.length) partes.push(nomesMusculos.join(", "));
-  partes.push(dados.esquemas.map(e => infoObjetivo(e).nome).join(", "));
-  detalhe.textContent = partes.join(" | ");
-  li.append(nome, detalhe);
-  $("lista-recentes").prepend(li);
-  $("recentes").hidden = false;
+  li.className = "vazio";
+  li.textContent = texto;
+  return li;
 }
 
-$("grupamento").addEventListener("change", carregarMusculos);
+// Lista os exercícios já cadastrados no grupamento escolhido, cada um com o botão de excluir
+async function carregarCadastrados(manterAviso) {
+  const chave = $("grupamento").value;
+  const lista = $("lista-recentes");
+  if (!manterAviso) aviso($("status-lista"), "");
+  if (!chave) { $("recentes").hidden = true; return; }
+
+  $("titulo-cadastrados").textContent = "Exercícios cadastrados em " + (gruposNomes[chave] || chave);
+  $("recentes").hidden = false;
+  lista.replaceChildren(itemVazio("Carregando…"));
+  try {
+    const r = await api("/api/exercicios?grupamento=" + encodeURIComponent(chave));
+    if (chave !== $("grupamento").value) return;   // trocou de grupamento no meio
+    if (!r.ok) { lista.replaceChildren(itemVazio("Não foi possível carregar os exercícios.")); return; }
+    if (!r.corpo.length) { lista.replaceChildren(itemVazio("Nenhum exercício neste grupamento ainda.")); return; }
+
+    lista.replaceChildren(...r.corpo.map(ex => {
+      const li = document.createElement("li");
+      const info = document.createElement("div");
+      info.className = "info";
+      const nome = document.createElement("strong");
+      nome.textContent = ex.nome;
+      const detalhe = document.createElement("span");
+      const partes = [];
+      if (ex.musculos.length) partes.push(ex.musculos.join(", "));
+      partes.push(ex.esquemas.map(e => infoObjetivo(e).nome).join(", "));
+      detalhe.textContent = partes.join(" | ");
+      info.append(nome, detalhe);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn ghost mini excluir";
+      btn.textContent = "Excluir";
+      btn.setAttribute("aria-label", `Excluir ${ex.nome}`);
+      btn.addEventListener("click", () => excluir(ex, btn));
+
+      li.append(info, btn);
+      return li;
+    }));
+  } catch (err) {
+    if (err.message !== "sessao") lista.replaceChildren(itemVazio("Sem conexão com o servidor."));
+  }
+}
+
+async function excluir(ex, btn) {
+  if (!confirm(`Excluir o exercício "${ex.nome}"?`)) return;
+  const status = $("status-lista");
+  btn.disabled = true;
+  try {
+    const r = await api("/api/exercicios/" + ex.id, { method: "DELETE" });
+    if (r.ok || r.status === 404) {
+      aviso(status, (r.ok && r.corpo && r.corpo.mensagem) || `Exercício "${ex.nome}" excluído.`, "ok");
+      carregarCadastrados(true);
+    } else {
+      aviso(status, (r.corpo && r.corpo.erro) || "Não foi possível excluir o exercício.", "erro");
+      btn.disabled = false;
+    }
+  } catch (err) {
+    if (err.message !== "sessao") aviso(status, "Sem conexão com o servidor. Tente novamente.", "erro");
+    btn.disabled = false;
+  }
+}
+
+$("grupamento").addEventListener("change", () => { carregarMusculos(); carregarCadastrados(); });
 
 $("form-ex").addEventListener("submit", async e => {
   e.preventDefault();
@@ -138,7 +193,7 @@ $("form-ex").addEventListener("submit", async e => {
     const r = await post("/api/exercicios", v.dados);
     if (r.ok) {
       aviso(status, `Exercício "${v.dados.nome}" cadastrado.`, "ok");
-      registrarRecente(v.dados, v.nomesMusculos);
+      carregarCadastrados();
       $("nome").value = "";   // mantém grupamento, músculo e esquemas para cadastrar o próximo
       $("nome").focus();
     } else {
