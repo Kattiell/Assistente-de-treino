@@ -26,18 +26,18 @@
   <div class="titulo-painel">
     <div>
       <h1>Seus treinos</h1>
-      <p class="lead">Cada treino tem um link próprio. Desative quando o aluno não deve mais acessar.</p>
+      <p class="lead">Cada aluno tem um link único com todos os treinos montados para ele (A, B, C…). Envie esse link uma vez: treinos novos para o mesmo aluno aparecem nele sozinhos.</p>
     </div>
     <a class="btn" href="/professor/montar">Montar treino</a>
   </div>
 
   <div class="status" id="status" role="status" aria-live="polite"></div>
 
-  <ul class="treinos" id="treinos" aria-label="Treinos criados"></ul>
+  <div class="alunos" id="alunos"></div>
 
   <section class="vazio" id="vazio" hidden>
     <h2>Nenhum treino ainda</h2>
-    <p>Monte o primeiro treino e envie o link para o aluno.</p>
+    <p>Monte o primeiro treino informando o aluno. Ele ganha um link com todos os treinos que você montar para ele.</p>
     <a class="btn" href="/professor/montar">Montar treino</a>
   </section>
 

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070b14">
+<title>Seus treinos - SENKY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/treino-publico.css">
+<link rel="stylesheet" href="/css/aluno-publico.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><i></i>SENKY</div>
+</header>
+
+<main class="stage publico">
+
+  <p class="carregando" id="carregando" role="status">Carregando seus treinos…</p>
+
+  <section class="intro" id="intro" hidden>
+    <p class="por" id="a-professor"></p>
+    <h1 id="a-titulo">Seus treinos</h1>
+    <p class="para">Escolha o treino de hoje.</p>
+  </section>
+
+  <ul class="escolha" id="treinos" aria-label="Treinos disponíveis" hidden></ul>
+
+  <section class="indisponivel" id="sem-treinos" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M24 14v13M24 33v1"/></svg>
+    <h2>Nenhum treino disponível agora</h2>
+    <p>Seu professor ainda não liberou treinos neste link. Abra de novo mais tarde.</p>
+  </section>
+
+  <section class="indisponivel" id="indisponivel" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M24 14v13M24 33v1"/></svg>
+    <h1 tabindex="-1" id="indisp-titulo">Este link não está disponível</h1>
+    <p id="indisp-texto">O professor pode ter desativado o link, ou ele chegou incompleto. Peça um novo link ao seu professor.</p>
+  </section>
+
+</main>
+
+<script src="/js/comum.js"></script>
+<script src="/js/objetivos.js"></script>
+<script src="/js/aluno-publico.js"></script>
+</body>
+</html>

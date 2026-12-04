@@ -8,6 +8,7 @@ const { limite } = require("../limite");
 const router = express.Router();
 router.use("/professor/exercicios", apiProfessor);
 router.use("/professor/treinos", apiProfessor);
+router.use("/professor/alunos", apiProfessor);
 
 const MAX_ITENS = 40;
 
@@ -94,6 +95,19 @@ async function gravarItens(c, treinoId, itens) {
      itens.map(it => it.observacao)]);
 }
 
+// Liga o treino ao aluno pelo nome (sem diferenciar maiúsculas). Se o aluno ainda não existe
+// para este professor, cria com um token novo: é o link único com todos os treinos dele.
+async function vincularAluno(c, professorId, nome) {
+  if (!nome) return null;
+  const r = await c.query(
+    `INSERT INTO senky.alunos_professor (professor_id, token, nome)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (professor_id, lower(nome)) DO UPDATE SET nome = senky.alunos_professor.nome
+     RETURNING id, token`,
+    [professorId, novoToken(), nome]);
+  return r.rows[0];
+}
+
 // Biblioteca de exercícios ativos (para montar o treino). O filtro é feito na tela.
 router.get("/professor/exercicios", async (req, res) => {
   res.json(await query(`
@@ -110,8 +124,10 @@ router.get("/professor/exercicios", async (req, res) => {
 router.get("/professor/treinos", async (req, res) => {
   res.json(await query(`
     SELECT t.id, t.nome, t.aluno_nome AS aluno, t.token, t.ativo, t.atualizado_em AS atualizado,
-           (SELECT COUNT(*)::int FROM senky.treinos_professor_itens i WHERE i.treino_id = t.id) AS exercicios
+           (SELECT COUNT(*)::int FROM senky.treinos_professor_itens i WHERE i.treino_id = t.id) AS exercicios,
+           a.id AS "alunoId", a.nome AS "alunoNome", a.token AS "alunoToken", a.ativo AS "alunoAtivo"
     FROM senky.treinos_professor t
+    LEFT JOIN senky.alunos_professor a ON a.id = t.aluno_id
     WHERE t.professor_id = $1
     ORDER BY t.atualizado_em DESC, t.id DESC`,
     [req.session.professor.id]));
@@ -123,8 +139,11 @@ router.get("/professor/treinos/:id", async (req, res) => {
   if (!id) return res.status(404).json({ erro: "Treino não encontrado." });
 
   const [t] = await query(
-    `SELECT id, nome, aluno_nome AS aluno, observacoes, esquema_base AS "esquemaBase", token, ativo
-     FROM senky.treinos_professor WHERE id = $1 AND professor_id = $2`,
+    `SELECT t.id, t.nome, t.aluno_nome AS aluno, t.observacoes, t.esquema_base AS "esquemaBase", t.token, t.ativo,
+            a.token AS "alunoToken"
+     FROM senky.treinos_professor t
+     LEFT JOIN senky.alunos_professor a ON a.id = t.aluno_id
+     WHERE t.id = $1 AND t.professor_id = $2`,
     [id, req.session.professor.id]);
   if (!t) return res.status(404).json({ erro: "Treino não encontrado." });
 
@@ -148,17 +167,18 @@ router.post("/professor/treinos", limitarEscrita, async (req, res) => {
   const d = v.dados;
 
   const criado = await transacao(async c => {
+    const aluno = await vincularAluno(c, req.session.professor.id, d.aluno);
     const r = await c.query(
-      `INSERT INTO senky.treinos_professor (professor_id, token, nome, aluno_nome, observacoes, esquema_base)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO senky.treinos_professor (professor_id, token, nome, aluno_nome, observacoes, esquema_base, aluno_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id, token`,
-      [req.session.professor.id, novoToken(), d.nome, d.aluno, d.observacoes, d.esquema]);
+      [req.session.professor.id, novoToken(), d.nome, d.aluno, d.observacoes, d.esquema, aluno ? aluno.id : null]);
     const novo = r.rows[0];
     await gravarItens(c, novo.id, d.itens);
-    return novo;
+    return { ...novo, alunoToken: aluno ? aluno.token : null };
   });
 
-  res.status(201).json({ id: criado.id, token: criado.token });
+  res.status(201).json(criado);
 });
 
 // Edita o treino. O token (link) continua o mesmo.
@@ -170,21 +190,26 @@ router.put("/professor/treinos/:id", limitarEscrita, async (req, res) => {
   if (v.erro) return res.status(400).json({ erro: v.erro });
   const d = v.dados;
 
-  const token = await transacao(async c => {
+  const salvo = await transacao(async c => {
+    // Confere o dono antes de criar aluno: treino de outro professor não pode gerar aluno aqui
+    const dono = await c.query(
+      "SELECT 1 FROM senky.treinos_professor WHERE id = $1 AND professor_id = $2 FOR UPDATE",
+      [id, req.session.professor.id]);
+    if (!dono.rows.length) return null;
+    const aluno = await vincularAluno(c, req.session.professor.id, d.aluno);
     const r = await c.query(
       `UPDATE senky.treinos_professor
-       SET nome = $3, aluno_nome = $4, observacoes = $5, esquema_base = $6, atualizado_em = now()
+       SET nome = $3, aluno_nome = $4, observacoes = $5, esquema_base = $6, aluno_id = $7, atualizado_em = now()
        WHERE id = $1 AND professor_id = $2
        RETURNING token`,
-      [id, req.session.professor.id, d.nome, d.aluno, d.observacoes, d.esquema]);
-    if (!r.rows.length) return null;
+      [id, req.session.professor.id, d.nome, d.aluno, d.observacoes, d.esquema, aluno ? aluno.id : null]);
     await c.query("DELETE FROM senky.treinos_professor_itens WHERE treino_id = $1", [id]);
     await gravarItens(c, id, d.itens);
-    return r.rows[0].token;
+    return { id, token: r.rows[0].token, alunoToken: aluno ? aluno.token : null };
   });
 
-  if (!token) return res.status(404).json({ erro: "Treino não encontrado." });
-  res.json({ id, token });
+  if (!salvo) return res.status(404).json({ erro: "Treino não encontrado." });
+  res.json(salvo);
 });
 
 // Ativa ou desativa o link
@@ -211,6 +236,31 @@ router.delete("/professor/treinos/:id", limitarEscrita, async (req, res) => {
     [id, req.session.professor.id]);
   if (!n) return res.status(404).json({ erro: "Treino não encontrado." });
   res.json({ ok: true });
+});
+
+// Alunos do professor (para sugerir o nome ao montar o treino)
+router.get("/professor/alunos", async (req, res) => {
+  res.json(await query(`
+    SELECT a.id, a.nome, a.token, a.ativo,
+           (SELECT COUNT(*)::int FROM senky.treinos_professor t WHERE t.aluno_id = a.id) AS treinos
+    FROM senky.alunos_professor a
+    WHERE a.professor_id = $1
+    ORDER BY lower(a.nome)`,
+    [req.session.professor.id]));
+});
+
+// Ativa ou desativa o link do aluno (o link de cada treino continua valendo por conta própria)
+router.patch("/professor/alunos/:id/ativo", limitarEscrita, async (req, res) => {
+  const id = idValido(req.params.id);
+  const ativo = req.body && req.body.ativo;
+  if (!id) return res.status(404).json({ erro: "Aluno não encontrado." });
+  if (typeof ativo !== "boolean") return res.status(400).json({ erro: "Informe se o link do aluno fica ativo." });
+
+  const n = await executar(
+    "UPDATE senky.alunos_professor SET ativo = $3 WHERE id = $1 AND professor_id = $2",
+    [id, req.session.professor.id, ativo]);
+  if (!n) return res.status(404).json({ erro: "Aluno não encontrado." });
+  res.json({ id, ativo });
 });
 
 module.exports = router;

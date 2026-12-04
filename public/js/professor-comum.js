@@ -1,6 +1,14 @@
 // Utilitários das telas do professor (painel e montar treino)
 
 const linkDoTreino = token => `${location.origin}/t/${token}`;
+const linkDoAluno = token => `${location.origin}/a/${token}`;
+
+// Mensagem do link único do aluno: uma tela com todos os treinos dele
+function linkWhatsAppAluno({ aluno, token }) {
+  const saudacao = aluno ? `Olá, ${String(aluno).split(" ")[0]}!` : "Olá!";
+  const texto = `${saudacao} Seus treinos estão neste link. É só abrir no celular e escolher o treino do dia: ${linkDoAluno(token)}`;
+  return "https://wa.me/?text=" + encodeURIComponent(texto);
+}
 
 // Mensagem pronta para o WhatsApp (o professor escolhe o contato no próprio app)
 function linkWhatsApp({ nome, aluno, token }) {

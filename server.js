@@ -113,6 +113,8 @@ app.get("/professor/montar", ...pagina("professor-montar.html", professorLogado)
 
 // ---------- Link do aluno (sem login) ----------
 app.get("/t/:token", (req, res, next) => { protegerLink(res); next(); }, ...pagina("treino-publico.html"));
+// Link único do aluno: todos os treinos dele numa tela só
+app.get("/a/:token", (req, res, next) => { protegerLink(res); next(); }, ...pagina("aluno-publico.html"));
 
 app.use("/api", authRoutes);
 app.use("/api", treinoRoutes);

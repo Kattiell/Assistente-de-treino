@@ -29,6 +29,19 @@
     <div class="resultado-corpo">
       <h2 id="resultado-titulo" tabindex="-1">Link pronto</h2>
       <p id="resultado-texto">Envie para o aluno. Ele abre no celular, sem precisar de cadastro.</p>
+      <div class="bloco-aluno" id="bloco-aluno" hidden>
+        <p class="rotulo-link" id="rotulo-aluno">Link do aluno (todos os treinos)</p>
+        <div class="link-caixa">
+          <label class="sr" for="link-aluno">Link do aluno</label>
+          <input id="link-aluno" type="text" readonly>
+          <button class="btn mini" id="copiar-aluno" type="button">Copiar link do aluno</button>
+        </div>
+        <div class="resultado-acoes">
+          <a class="btn ghost mini" id="whatsapp-aluno" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+          <a class="btn ghost mini" id="ver-lista" target="_blank" rel="noopener noreferrer">Ver como o aluno</a>
+        </div>
+        <p class="rotulo-link">Só este treino</p>
+      </div>
       <div class="link-caixa">
         <label class="sr" for="link-gerado">Link do treino</label>
         <input id="link-gerado" type="text" readonly>
@@ -57,7 +70,9 @@
       </div>
       <div class="campo">
         <label for="aluno">Aluno <span class="opcional">(opcional)</span></label>
-        <input id="aluno" type="text" maxlength="100" autocomplete="off">
+        <input id="aluno" type="text" maxlength="100" autocomplete="off" list="alunos-lista" aria-describedby="aluno-ajuda">
+        <datalist id="alunos-lista"></datalist>
+        <small class="ajuda" id="aluno-ajuda">Use o mesmo nome em todos os treinos do aluno: eles ficam juntos num link só.</small>
       </div>
       <div class="campo">
         <label for="esquema">Valores iniciais</label>

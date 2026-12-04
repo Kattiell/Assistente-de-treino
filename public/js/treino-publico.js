@@ -52,6 +52,8 @@ function indisponivel(titulo, texto) {
   document.title = `${t.nome} - SENKY`;
   $("t-nome").textContent = t.nome;
   $("t-professor").textContent = `Treino montado por ${t.professor}`;
+  // Treino que faz parte do link do aluno: volta para a lista com todos os treinos dele
+  if (t.alunoToken) { $("t-voltar").href = "/a/" + encodeURIComponent(t.alunoToken); $("t-voltar").hidden = false; }
   if (t.aluno) { $("t-aluno").textContent = `Para ${t.aluno}`; $("t-aluno").hidden = false; }
   if (t.observacoes) { $("t-obs-texto").textContent = t.observacoes; $("t-obs").hidden = false; }
   const total = t.exercicios.length;

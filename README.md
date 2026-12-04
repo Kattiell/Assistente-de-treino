@@ -65,15 +65,17 @@ public/                   css/ e js/ (corpo.js e corpo.css: ilustração do corp
    - `/professor/login`: entrar ou criar conta de professor (também há um link na tela de login do aluno)
    - `/professor`: painel com os treinos (copiar link, WhatsApp, editar, desativar, excluir)
    - `/professor/montar`: montar treino; `/professor/montar?id=N` edita
-   - `/t/<token>`: o que o aluno abre
+   - `/t/<token>`: um treino só
+   - `/a/<token>`: **link do aluno**, com todos os treinos dele (A, B, C…) para escolher o do dia
 3. **Como funciona o link:**
    - O token tem 43 caracteres aleatórios (256 bits); não dá para adivinhar.
    - Editar o treino mantém o mesmo link. Desativar faz o link mostrar "Este treino não está disponível"; ativar de novo libera.
    - Link desativado e link inexistente mostram a mesma mensagem, para não revelar qual é o caso.
    - A página do aluno não é guardada em cache nem indexada, e não envia o link para outros sites (`Referrer-Policy: no-referrer`).
    - O progresso do aluno (exercícios concluídos) fica salvo só no celular dele por 12 horas; se o professor editar o treino, o progresso recomeça.
-4. **Sessão:** professor e aluno usam a mesma sessão do navegador, com chaves separadas. Entrar como professor encerra a sessão de aluno naquele navegador, e vice-versa.
-5. Séries, repetições e descanso do treino do professor são texto curto (até 20 caracteres), então valem "8-12", "60s", "até a falha" etc.
+4. **Link do aluno:** ao montar o treino, informe o aluno. Treinos do mesmo professor com o mesmo nome de aluno (sem diferenciar maiúsculas e espaços) ficam juntos num link único (`senky.alunos_professor`), que o professor envia uma vez só; treinos novos para esse aluno aparecem nele sozinhos. O painel agrupa os treinos por aluno, com "Copiar link do aluno", WhatsApp e "Desativar link do aluno" (os links de cada treino continuam valendo). Treino desativado some da lista do aluno. Treinos que já existiam com nome de aluno ganham o link ao rodar `sql/supabase.sql` de novo.
+5. **Sessão:** professor e aluno usam a mesma sessão do navegador, com chaves separadas. Entrar como professor encerra a sessão de aluno naquele navegador, e vice-versa.
+6. Séries, repetições e descanso do treino do professor são texto curto (até 20 caracteres), então valem "8-12", "60s", "até a falha" etc.
 
 ## Observações
 

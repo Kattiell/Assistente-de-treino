@@ -5,6 +5,7 @@ const params = new URLSearchParams(location.search);
 const estado = {
   id: null,            // preenchido ao editar ou depois do primeiro salvamento
   token: null,
+  alunoToken: null,
   esquemas: {},        // chave -> { series, reps, descanso }
   biblioteca: [],      // exercícios ativos
   itens: [],           // { uid, exercicioId, nome, grupo, musculo, series, reps, descanso, observacao }
@@ -306,16 +307,31 @@ function modoEdicao() {
 }
 
 function mostrarResultado(novo) {
-  const dados = { nome: $("nome").value.trim(), aluno: $("aluno").value.trim(), token: estado.token };
+  const aluno = $("aluno").value.trim().replace(/\s+/g, " ");
+  const dados = { nome: $("nome").value.trim(), aluno, token: estado.token };
   const link = linkDoTreino(estado.token);
+  const comAluno = !!estado.alunoToken;
   $("link-gerado").value = link;
   $("whatsapp").href = linkWhatsApp(dados);
   $("ver-aluno").href = link;
-  $("compartilhar").hidden = !podeCompartilhar();
+  $("ver-aluno").textContent = comAluno ? "Ver este treino" : "Ver como o aluno";
+  // Com aluno, o que se envia é o link do aluno; o do treino fica só para copiar
+  $("whatsapp").hidden = comAluno;
+  $("compartilhar").hidden = comAluno || !podeCompartilhar();
+  $("bloco-aluno").hidden = !comAluno;
+  if (comAluno) {
+    const linkAluno = linkDoAluno(estado.alunoToken);
+    $("link-aluno").value = linkAluno;
+    $("whatsapp-aluno").href = linkWhatsAppAluno({ aluno, token: estado.alunoToken });
+    $("ver-lista").href = linkAluno;
+    $("rotulo-aluno").textContent = `Link de ${aluno} (todos os treinos)`;
+  }
   $("resultado-titulo").textContent = novo ? "Link pronto" : "Alterações salvas";
-  $("resultado-texto").textContent = novo
-    ? "Envie para o aluno. Ele abre no celular, sem precisar de cadastro."
-    : "O aluno vê as mudanças no mesmo link. Se ainda não enviou, envie agora.";
+  $("resultado-texto").textContent = comAluno
+    ? `O treino já aparece no link de ${aluno}. Se ${aluno.split(" ")[0]} já tem esse link, não precisa enviar nada; se ainda não tem, envie agora.`
+    : novo
+      ? "Envie para o aluno. Ele abre no celular, sem precisar de cadastro."
+      : "O aluno vê as mudanças no mesmo link. Se ainda não enviou, envie agora.";
   aviso($("status-link"), "");
   $("resultado").hidden = false;
   $("resultado").scrollIntoView({ behavior: reduzMovimento() ? "auto" : "smooth", block: "start" });
@@ -329,6 +345,12 @@ $("copiar").addEventListener("click", async () => {
 });
 $("compartilhar").addEventListener("click", () => compartilhar({ nome: $("nome").value.trim(), token: estado.token }));
 $("link-gerado").addEventListener("focus", e => e.target.select());
+$("link-aluno").addEventListener("focus", e => e.target.select());
+$("copiar-aluno").addEventListener("click", async () => {
+  const ok = await copiarTexto($("link-aluno").value);
+  if (ok) aviso($("status-link"), "Link do aluno copiado.", "ok");
+  else { $("link-aluno").select(); aviso($("status-link"), "Selecionei o link. Copie com Ctrl+C ou segurando o dedo sobre ele.", "erro"); }
+});
 
 $("form-treino").addEventListener("submit", async e => {
   e.preventDefault();
@@ -349,6 +371,7 @@ $("form-treino").addEventListener("submit", async e => {
     }
     estado.id = r.corpo.id;
     estado.token = r.corpo.token;
+    estado.alunoToken = r.corpo.alunoToken || null;
     estado.sujo = false;
     if (!editando) {
       // Daqui em diante, salvar de novo edita este treino em vez de criar outro
@@ -371,12 +394,22 @@ $("form-treino").addEventListener("submit", async e => {
   const id = Number(params.get("id")) || null;
 
   try {
-    const [esq, bib, tr] = await Promise.all([
+    const [esq, bib, tr, alunos] = await Promise.all([
       api("/api/esquemas"),
       api("/api/professor/exercicios"),
-      id ? api(`/api/professor/treinos/${id}`) : Promise.resolve(null)
+      id ? api(`/api/professor/treinos/${id}`) : Promise.resolve(null),
+      api("/api/professor/alunos").catch(() => null)
     ]);
     if (!esq.ok || !bib.ok) throw new Error("base");
+
+    // Sugere os alunos que já existem, para o nome sair igual e o treino entrar no mesmo link
+    if (alunos && alunos.ok && Array.isArray(alunos.corpo)) {
+      $("alunos-lista").replaceChildren(...alunos.corpo.map(a => {
+        const o = document.createElement("option");
+        o.value = a.nome;
+        return o;
+      }));
+    }
 
     // Esquemas: os valores vêm do banco (podem ser número ou texto); aqui viram texto editável
     const sel = $("esquema");
@@ -399,6 +432,7 @@ $("form-treino").addEventListener("submit", async e => {
         const t = tr.corpo;
         estado.id = t.id;
         estado.token = t.token;
+        estado.alunoToken = t.alunoToken || null;
         $("nome").value = t.nome;
         $("aluno").value = t.aluno || "";
         $("observacoes").value = t.observacoes || "";
